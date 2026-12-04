@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { TooltipContentProps, TooltipContentType } from 'recharts';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../components/table.js';
 
@@ -215,14 +215,22 @@ export const ChartTooltip = ({
   );
 };
 
-/** The tooltip content for a chart and the always-present live region that announces the values it shows. */
+/**
+ * The tooltip content for a chart, the always-present live region that announces the values it shows, and a key
+ * handler for the plot. The region empties when Escape dismisses the tooltip, which Recharts does without changing
+ * the tooltip's `active` prop.
+ */
 export const useChartTooltip = (format: (value: number) => string) => {
   const [announcement, setAnnouncement] = useState('');
-  const content: TooltipContentType = (props) => <ChartTooltip {...props} format={format} onAnnounce={setAnnouncement} />;
+  // A stable content function keeps Recharts from remounting the tooltip, which would announce a dismissed value again.
+  const content = useMemo<TooltipContentType>(() => (props) => <ChartTooltip {...props} format={format} onAnnounce={setAnnouncement} />, [format]);
   const region = (
     <p className="ui-sr-only" role="status">
       {announcement}
     </p>
   );
-  return { content, region };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') setAnnouncement('');
+  };
+  return { content, region, onKeyDown };
 };

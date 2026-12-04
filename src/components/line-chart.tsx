@@ -50,7 +50,7 @@ export const LineChart = <K extends string>({
       <ChartTitle id={titleId} level={headingLevel}>
         {title}
       </ChartTitle>
-      <div className="ui-chart-plot">
+      <div className="ui-chart-plot" onKeyDown={tooltip.onKeyDown}>
         <RechartsLineChart
           responsive
           style={{ width: '100%', height: '100%' }}

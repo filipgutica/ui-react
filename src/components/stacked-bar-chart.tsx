@@ -73,7 +73,7 @@ export const StackedBarChart = <K extends string>({
       <ChartTitle id={titleId} level={headingLevel}>
         {title}
       </ChartTitle>
-      <div className="ui-chart-plot" data-layout={orientation}>
+      <div className="ui-chart-plot" data-layout={orientation} onKeyDown={tooltipParts.onKeyDown}>
         {horizontal ? (
           <BarChart
             responsive

@@ -267,5 +267,7 @@ describe('charts', () => {
     (document.querySelector('.recharts-surface[tabindex="0"]') as SVGElement).focus();
     await userEvent.keyboard('{ArrowRight}');
     await expect.poll(() => status.textContent).toBe('W2: desktop 0, work laptop 5');
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => status.textContent).toBe('');
   });
 });
