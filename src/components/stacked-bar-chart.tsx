@@ -14,6 +14,7 @@ import {
   rowTotal,
   seriesClass,
   type ChartBaseProps,
+  type ChartRow,
 } from '../lib/chart.js';
 
 export type { ChartRow, ChartSeries } from '../lib/chart.js';
@@ -77,7 +78,7 @@ export const StackedBarChart = <K extends string>({
             responsive
             layout="vertical"
             style={{ width: '100%', height: data.length * ROW_HEIGHT + 8 }}
-            data={rows}
+            data={[...data]}
             title={title}
             desc={desc}
             barCategoryGap={8}
@@ -85,7 +86,8 @@ export const StackedBarChart = <K extends string>({
           >
             <XAxis type="number" domain={[0, 'dataMax']} hide />
             <YAxis yAxisId="label" type="category" dataKey="label" axisLine={false} tickLine={false} width="auto" tick={TICK} className="ui-axis-text" />
-            <YAxis yAxisId="total" type="category" dataKey="total" orientation="right" axisLine={false} tickLine={false} width="auto" tick={TICK} className="ui-axis-text" />
+            {/* A function key reads the total without adding a field to the rows, where it could replace a series named "total". */}
+            <YAxis yAxisId="total" type="category" dataKey={(row: ChartRow<K>) => formatValue(rowTotal(row, series))} orientation="right" axisLine={false} tickLine={false} width="auto" tick={TICK} className="ui-axis-text" />
             {tooltip}
             {bars}
           </BarChart>
@@ -93,7 +95,7 @@ export const StackedBarChart = <K extends string>({
           <BarChart
             responsive
             style={{ width: '100%', height: '100%' }}
-            data={rows}
+            data={[...data]}
             title={title}
             desc={desc}
             margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
