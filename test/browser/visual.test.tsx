@@ -258,14 +258,14 @@ describe('charts', () => {
     expect([...document.querySelectorAll('.recharts-cartesian-axis-tick-value')].map((tick) => tick.textContent)).toContain('2,000');
   });
 
-  it('keeps a live region mounted and fills it with the values the arrow keys reach', async () => {
+  it('keeps a live region a screen reader can find before any value shows, and fills it from the arrow keys', async () => {
     render(<LineChart title="Rounds per run" data={data} series={series} />);
     await expect.poll(() => document.querySelector('.recharts-surface[tabindex="0"]')).not.toBeNull();
-    const status = document.querySelector('.ui-chart-tooltip[role="status"]');
-    expect(status).not.toBeNull();
-    expect(status!.textContent).toBe('');
+    // Found by role while the tooltip is still hidden, so the first value is announced.
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('');
     (document.querySelector('.recharts-surface[tabindex="0"]') as SVGElement).focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect.poll(() => status!.textContent).toBe('W2desktop 0work laptop 5');
+    await expect.poll(() => status.textContent).toBe('W2: desktop 0, work laptop 5');
   });
 });

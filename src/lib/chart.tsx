@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from 'react';
-import type { TooltipContentProps } from 'recharts';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import type { TooltipContentProps, TooltipContentType } from 'recharts';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../components/table.js';
 
 /**
@@ -182,28 +182,47 @@ export const rowTotal = <K extends string>(row: ChartRow<K>, series: ReadonlyArr
   series.reduce((sum, item) => sum + (valueOf(row, item.key) ?? 0), 0);
 
 /**
- * Tooltip content drawn as the design system's floating layer. It stays mounted, empty while inactive, as a
- * live region, so a screen reader hears the values as the arrow keys move between periods.
+ * Tooltip content drawn as the design system's floating layer. Recharts hides its wrapper while inactive, so the
+ * layer is hidden from screen readers and reports its values to `onAnnounce` for a live region outside it.
  */
 export const ChartTooltip = ({
   active,
   payload,
   label,
   format,
-}: Pick<TooltipContentProps<number, string>, 'active' | 'payload' | 'label'> & { format: (value: number) => string }) => {
+  onAnnounce,
+}: Pick<TooltipContentProps<number, string>, 'active' | 'payload' | 'label'> & {
+  format: (value: number) => string;
+  onAnnounce: (text: string) => void;
+}) => {
   const shown = active && payload?.length ? payload : null;
+  const valueText = (value: unknown) => (typeof value === 'number' ? format(value) : '–');
+  const announcement = shown ? `${String(label)}: ${shown.map((entry) => `${entry.name} ${valueText(entry.value)}`).join(', ')}` : '';
+  useEffect(() => onAnnounce(announcement), [announcement, onAnnounce]);
   return (
-    <div className="ui-popup ui-chart-tooltip" role="status">
+    <div className="ui-popup ui-chart-tooltip" aria-hidden="true">
       {shown ? (
         <>
           <span className="ui-meta">{label}</span>
           {shown.map((entry) => (
             <span key={String(entry.dataKey)}>
-              {entry.name} <b>{typeof entry.value === 'number' ? format(entry.value) : '–'}</b>
+              {entry.name} <b>{valueText(entry.value)}</b>
             </span>
           ))}
         </>
       ) : null}
     </div>
   );
+};
+
+/** The tooltip content for a chart and the always-present live region that announces the values it shows. */
+export const useChartTooltip = (format: (value: number) => string) => {
+  const [announcement, setAnnouncement] = useState('');
+  const content: TooltipContentType = (props) => <ChartTooltip {...props} format={format} onAnnounce={setAnnouncement} />;
+  const region = (
+    <p className="ui-sr-only" role="status">
+      {announcement}
+    </p>
+  );
+  return { content, region };
 };

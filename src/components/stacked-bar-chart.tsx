@@ -4,7 +4,6 @@ import {
   ChartDataTable,
   ChartLegend,
   ChartTitle,
-  ChartTooltip,
   checkSeries,
   EmptyChart,
   isEmptyChart,
@@ -15,6 +14,7 @@ import {
   seriesClass,
   type ChartBaseProps,
   type ChartRow,
+  useChartTooltip,
 } from '../lib/chart.js';
 
 export type { ChartRow, ChartSeries } from '../lib/chart.js';
@@ -46,6 +46,7 @@ export const StackedBarChart = <K extends string>({
 }: StackedBarChartProps<K>) => {
   checkSeries(series, 'StackedBarChart');
   const titleId = useId();
+  const tooltipParts = useChartTooltip(formatValue);
   if (isEmptyChart(data, series)) return <EmptyChart slot="stacked-bar-chart" titleId={titleId} title={title} headingLevel={headingLevel} />;
   const top = niceMax(Math.max(0, ...data.map((row) => rowTotal(row, series))));
   const horizontal = orientation === 'horizontal';
@@ -65,7 +66,7 @@ export const StackedBarChart = <K extends string>({
       maxBarSize={horizontal ? 10 : 36}
     />
   ));
-  const tooltip = <Tooltip isAnimationActive={false} content={(props) => <ChartTooltip {...props} format={formatValue} />} />;
+  const tooltip = <Tooltip isAnimationActive={false} content={tooltipParts.content} />;
 
   return (
     <figure data-slot="stacked-bar-chart" data-orientation={orientation} className="ui-chart" aria-labelledby={titleId}>
@@ -107,6 +108,7 @@ export const StackedBarChart = <K extends string>({
           </BarChart>
         )}
       </div>
+      {tooltipParts.region}
       <ChartLegend data={data} series={series} format={formatValue} withValues={false} shape="block" />
       {note ? <p className="ui-chart-note">{note}</p> : null}
       <ChartDataTable title={title} data={data} series={series} format={formatValue} unit={unit} categoryLabel={categoryLabel} withTotal />

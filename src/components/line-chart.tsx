@@ -4,7 +4,6 @@ import {
   ChartDataTable,
   ChartLegend,
   ChartTitle,
-  ChartTooltip,
   checkSeries,
   EmptyChart,
   isEmptyChart,
@@ -13,6 +12,7 @@ import {
   TICK,
   seriesClass,
   type ChartBaseProps,
+  useChartTooltip,
 } from '../lib/chart.js';
 
 export type { ChartRow, ChartSeries } from '../lib/chart.js';
@@ -38,6 +38,7 @@ export const LineChart = <K extends string>({
 }: LineChartProps<K>) => {
   checkSeries(series, 'LineChart');
   const titleId = useId();
+  const tooltip = useChartTooltip(formatValue);
   if (isEmptyChart(data, series)) return <EmptyChart slot="line-chart" titleId={titleId} title={title} headingLevel={headingLevel} />;
   const values = data.flatMap((row) => series.map((item): unknown => row[item.key]).filter((value): value is number => typeof value === 'number'));
   const top = niceMax(Math.max(0, ...values));
@@ -61,7 +62,7 @@ export const LineChart = <K extends string>({
           <CartesianGrid horizontal={false} vertical={false} />
           <XAxis dataKey="label" tick={TICK} ticks={first && last ? [first, last] : []} interval={0} tickLine={false} tickMargin={8} padding={{ left: 12, right: 12 }} />
           <YAxis domain={[0, top]} tick={TICK} ticks={[0, top]} tickFormatter={formatValue} tickLine={false} axisLine={false} width="auto" />
-          <Tooltip isAnimationActive={false} cursor={{ strokeWidth: 1 }} content={(props) => <ChartTooltip {...props} format={formatValue} />} />
+          <Tooltip isAnimationActive={false} cursor={{ strokeWidth: 1 }} content={tooltip.content} />
           {series.map((item, index) => (
             <Line
               key={item.key}
@@ -77,6 +78,7 @@ export const LineChart = <K extends string>({
           ))}
         </RechartsLineChart>
       </div>
+      {tooltip.region}
       <ChartLegend data={data} series={series} format={formatValue} withValues shape="line" />
       {note ? <p className="ui-chart-note">{note}</p> : null}
       <ChartDataTable title={title} data={data} series={series} format={formatValue} unit={unit} categoryLabel={categoryLabel} withTotal={false} />
