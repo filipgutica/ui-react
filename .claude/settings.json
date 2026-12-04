@@ -1,1 +1,21 @@
-{}
+{
+  "permissions": {
+    "deny": [
+      "Bash(npm publish:*)",
+      "Bash(pnpm publish:*)",
+      "Bash(npx --yes pnpm@10.34.7 publish:*)",
+      "Bash(pnpm release:*)",
+      "Bash(npx semantic-release:*)",
+      "Bash(pnpm exec semantic-release:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(npm unpublish:*)",
+      "Bash(npm dist-tag:*)",
+      "Bash(gh release create:*)",
+      "Bash(gh repo delete:*)"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+# @filipgutica/ui-react
+
+React components on [Base UI](https://base-ui.com), drawn with [`@filipgutica/design-system`](https://github.com/filipgutica/design-system) tokens. The components follow shadcn/ui's model: Base UI parts composed in this repository, then shipped as one versioned package. Charts wrap [Recharts](https://recharts.github.io).
+
+The package ships compiled CSS, so an app needs no Tailwind. Every colour is a design-system token, so dark mode and themes follow the tokens. Nothing renders an inline `<style>` element or an HTML `style` attribute, so pages can run under `style-src 'self'; style-src-attr 'none'`.
+
+## Install
+
+```sh
+pnpm add @filipgutica/ui-react @filipgutica/design-system react react-dom
+```
+
+Import the design system's stylesheets once, then this package's, then each component from its own entry point:
+
+```tsx
+import '@filipgutica/design-system/fonts.css';
+import '@filipgutica/design-system/tokens.css';
+import '@filipgutica/ui-react/styles.css';
+
+import { AppShell } from '@filipgutica/ui-react/components/app-shell';
+import { StatusLine } from '@filipgutica/ui-react/components/status-line';
+```
+
+`@filipgutica/design-system` is a peer dependency, not a dependency: the page loads `tokens.css` once, and every library on the page must read the same tokens. A copy nested inside this package would let two token versions disagree.
+
+## Components
+
+| Entry point | Exports | Use for |
+| --- | --- | --- |
+| `components/app-shell` | `AppShell` | The page frame: skip link, brand, a strip of 6 or fewer pages with the current one marked, and `main` |
+| `components/section-header` | `SectionHeader` | A page (`level={1}`) or section title, with an optional status, one muted meta line, and controls on the title row |
+| `components/status-line` | `StatusLine` | A view's status in one sentence, led by a named status icon |
+| `components/badge` | `Badge` | A one- or two-word status or category on the exceptions |
+| `components/segmented-control` | `SegmentedControl` | Two to five short options that apply at once, such as a filter |
+| `components/select` | `Select`, `SelectLabel`, `SelectTrigger`, `SelectContent`, `SelectItem` | One choice from a longer list, such as a week |
+| `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuSeparator` | Two or more secondary actions behind a "…" trigger |
+| `components/table` | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | One-line data rows; long cells marked `wrap` wrap at phone width, and a table still too wide scrolls in its own keyboard-reachable region |
+| `components/line-chart` | `LineChart` | A trend over a few periods, up to 3 series |
+| `components/stacked-bar-chart` | `StackedBarChart` | Parts of a whole per period (`orientation="vertical"`) or per item with totals (`"horizontal"`), up to 3 series |
+
+### Charts
+
+```tsx
+<LineChart
+  title="Review rounds per run"
+  categoryLabel="Week"
+  data={[
+    { label: 'W48', desktop: 3.1, laptop: 2.7 },
+    { label: 'W49', desktop: null, laptop: 2.5 },
+  ]}
+  series={[
+    { key: 'desktop', label: 'desktop' },
+    { key: 'laptop', label: 'laptop' },
+  ]}
+/>
+```
+
+- A series' slot sets its colour and line: 1 is the accent, solid; 2 is success, dashed; 3 is warning, dotted. The slot defaults to the series' position. Set `slot` when a filter can hide other series, so each keeps its look.
+- `null` or a missing value is a gap; `0` is a value.
+- The key line under the chart shows each series' latest value, and its period when that is not the last one.
+- Each chart is a named figure. Its plot takes Tab focus, and the arrow keys move between periods. "View data" opens every value as a table.
+- Nothing animates.
+
+## Develop
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm dev     # docs at http://127.0.0.1:5173
+pnpm check   # typecheck, lint, build, unit and browser tests, docs CSP and axe checks, pack, publint
+```
+
+`docs/` is a private workspace package that consumes the built package through its exports, as an app would. Its Hub preview (`#/hub/overview`) composes four application pages from illustrative fixture data.
+
+`pnpm test:docs` serves the built docs with `vite preview` under the hub's Content-Security-Policy and fails on any CSP violation, axe violation, or sideways scroll at 390px. `pnpm screenshots` also saves every docs page at 1200px light and 390px dark to `screenshots/`.
+
+## Release
+
+semantic-release publishes from `main` with npm provenance. `feat` releases a minor version, `fix` a patch, and a breaking change a major. Commits follow Conventional Commits, and CI checks them with commitlint. With no release tag yet, the first release is 1.0.0; tag the first commit `v0.0.0` before the first release to start at 0.1.0.
+
+## License
+
+MIT
