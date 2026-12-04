@@ -181,22 +181,29 @@ export const ChartDataTable = <K extends string>({ title, data, series, format, 
 export const rowTotal = <K extends string>(row: ChartRow<K>, series: ReadonlyArray<ChartSeries<K>>): number =>
   series.reduce((sum, item) => sum + (valueOf(row, item.key) ?? 0), 0);
 
-/** Tooltip content drawn as the design system's floating layer. */
+/**
+ * Tooltip content drawn as the design system's floating layer. It stays mounted, empty while inactive, as a
+ * live region, so a screen reader hears the values as the arrow keys move between periods.
+ */
 export const ChartTooltip = ({
   active,
   payload,
   label,
   format,
 }: Pick<TooltipContentProps<number, string>, 'active' | 'payload' | 'label'> & { format: (value: number) => string }) => {
-  if (!active || !payload?.length) return null;
+  const shown = active && payload?.length ? payload : null;
   return (
-    <div className="ui-popup ui-chart-tooltip">
-      <span className="ui-meta">{label}</span>
-      {payload.map((entry) => (
-        <span key={String(entry.dataKey)}>
-          {entry.name} <b>{typeof entry.value === 'number' ? format(entry.value) : '–'}</b>
-        </span>
-      ))}
+    <div className="ui-popup ui-chart-tooltip" role="status">
+      {shown ? (
+        <>
+          <span className="ui-meta">{label}</span>
+          {shown.map((entry) => (
+            <span key={String(entry.dataKey)}>
+              {entry.name} <b>{typeof entry.value === 'number' ? format(entry.value) : '–'}</b>
+            </span>
+          ))}
+        </>
+      ) : null}
     </div>
   );
 };

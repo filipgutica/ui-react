@@ -184,6 +184,8 @@
   @media (max-width: 800px) {
     .ui-nav a { min-height: var(--control-touch); }
     .ui-item { min-height: var(--control-touch); }
+    /* list-item keeps the disclosure marker; align-content centres the line in the taller box. */
+    .ui-chart-data summary { min-height: var(--control-touch); align-content: center; }
   }
   @media (max-width: 640px) {
     .ui-shell-bar, .ui-shell-main { padding-inline: var(--space-4); }

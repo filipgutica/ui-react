@@ -57,9 +57,9 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 
 - A series' slot sets its colour and line: 1 is the accent, solid; 2 is success, dashed; 3 is warning, dotted. The slot defaults to the series' position. Set `slot` when a filter can hide other series, so each keeps its look.
 - `null` or a missing value is a gap; `0` is a value.
-- The key line under the chart shows each series' latest value, and its period when that is not the last one.
-- Each chart is a named figure. Its plot takes Tab focus, and the arrow keys move between periods. "View data" opens every value as a table.
 - With no series, such as after a filter, or no rows, the chart keeps its title and says "No data to show." More than 3 series throws.
+- The key line under the chart shows each series' latest value, and its period when that is not the last one.
+- Each chart is a named figure. Its plot takes Tab focus, and the arrow keys move between periods; the tooltip is a live region, so a screen reader hears each period's values. "View data" opens every value as a table.
 - Nothing animates.
 
 ## Develop
