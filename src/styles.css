@@ -199,7 +199,9 @@
        still too wide scrolls inside its region. */
     .ui-table th, .ui-table td:not([data-numeric]) { white-space: normal; }
     .ui-table th { vertical-align: bottom; }
+    .ui-table :is(td, th) { padding-right: var(--space-3); }
+    .ui-table :is(td, th):last-child { padding-right: 0; }
     .ui-table td { padding-block: var(--space-2); }
-    .ui-table td[data-wrap] { min-width: 9rem; max-width: none; overflow: visible; }
+    .ui-table td[data-wrap] { min-width: 6rem; max-width: none; overflow: visible; }
   }
 }
