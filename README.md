@@ -76,7 +76,7 @@ pnpm check   # build, typecheck, lint, unit and browser tests, docs CSP and axe 
 
 `docs/` is a private workspace package that consumes the built package through its exports, as an app would. Its Hub preview (`#/hub/overview`) composes four application pages from illustrative fixture data.
 
-`pnpm test:docs` serves the built docs with `vite preview` under the hub's Content-Security-Policy and fails on any CSP violation, axe violation, or sideways scroll at 390px. `pnpm screenshots` also saves every docs page at 1200px light and 390px dark to `screenshots/`.
+`pnpm test:docs` serves the built docs with `vite preview` under the hub's Content-Security-Policy and fails on any CSP violation, axe violation, or sideways scroll of the page or any table at 390px. It also uses the skip link, every chart's plot and View data from the keyboard, and the Overview filters that leave no series. `pnpm screenshots` also saves every docs page at 1200px light and 390px dark to `screenshots/`.
 
 ## Release
 

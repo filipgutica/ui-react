@@ -1,6 +1,7 @@
 // Serves the built docs with `vite preview` under the hub's Content-Security-Policy, then checks them in
 // Chromium: no CSP violation while the select, menu, charts, and data tables are used; no axe violation; no
-// sideways scroll at 390px; a visible focus ring. With --screenshots it also saves each page at 1200px light
+// sideways scroll of the page or any table at 390px; a visible focus ring; the skip link keeps the route; every
+// chart's plot and View data work from the keyboard; a filter that leaves no series shows an empty chart. With --screenshots it also saves each page at 1200px light
 // and 390px dark to screenshots/. One command starts the server and runs the browser, so it works in a
 // sandbox whose commands cannot reach each other's servers.
 import AxeBuilder from '@axe-core/playwright';
@@ -11,12 +12,13 @@ import { chromium } from 'playwright';
 const PORT = 4179;
 const BASE = `http://127.0.0.1:${PORT}/`;
 const screenshots = process.argv.includes('--screenshots');
+// `charts` is how many charts the page shows, so a chart that stops rendering fails the check.
 const pages = [
-  { name: 'components', hash: '#/' },
-  { name: 'hub-overview', hash: '#/hub/overview' },
-  { name: 'hub-log', hash: '#/hub/log' },
-  { name: 'hub-reports', hash: '#/hub/reports' },
-  { name: 'hub-memory', hash: '#/hub/memory' },
+  { name: 'components', hash: '#/', charts: 4 },
+  { name: 'hub-overview', hash: '#/hub/overview', charts: 5 },
+  { name: 'hub-log', hash: '#/hub/log', charts: 0 },
+  { name: 'hub-reports', hash: '#/hub/reports', charts: 0 },
+  { name: 'hub-memory', hash: '#/hub/memory', charts: 0 },
 ];
 const modes = [
   { width: 1200, height: 900, scheme: 'light' },
@@ -48,7 +50,7 @@ const recordViolations = () => {
 };
 
 /** Exercise the interactive parts, so any style or script they add runs under the policy. */
-const exercise = async (page, name, shot) => {
+const exercise = async (page, { name, charts }, shot) => {
   if (name === 'hub-reports' || name === 'components') {
     const trigger = page.locator('[data-slot="select-trigger"]:not([disabled])').first();
     await trigger.click();
@@ -70,17 +72,43 @@ const exercise = async (page, name, shot) => {
       .then(() => true, () => false);
     if (!returned) fail(`${name}: Escape did not return focus to the menu trigger`);
   }
-  const chart = page.locator('.recharts-surface[tabindex="0"]').first();
-  if (await chart.count()) {
-    await chart.focus();
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    const outline = await chart.evaluate((element) => getComputedStyle(element).outlineStyle);
-    if (outline !== 'solid') fail(`${name}: a focused chart shows no focus ring (outline-style ${outline})`);
-    if (!(await page.locator('.ui-chart-tooltip').first().isVisible())) fail(`${name}: arrow keys on a chart showed no tooltip`);
-    await page.locator('.ui-chart-data summary').first().click();
-    if (!(await page.locator('.ui-chart-data[open] table').first().isVisible())) fail(`${name}: View data did not open its table`);
+  const figures = page.locator('figure.ui-chart');
+  const count = await figures.count();
+  if (count !== charts) fail(`${name}: shows ${count} charts, expected ${charts}`);
+  for (let index = 0; index < count; index += 1) {
+    const figure = figures.nth(index);
+    const title = await figure.locator('.ui-chart-title').textContent();
+    const plot = figure.locator('.recharts-surface[tabindex="0"]');
+    if ((await plot.count()) !== 1) {
+      fail(`${name}: chart "${title}" has no focusable plot`);
+    } else {
+      await plot.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      const outline = await plot.evaluate((element) => getComputedStyle(element).outlineStyle);
+      if (outline !== 'solid') fail(`${name}: focused chart "${title}" shows no focus ring (outline-style ${outline})`);
+      if (!(await figure.locator('.ui-chart-tooltip').isVisible())) fail(`${name}: arrow keys on chart "${title}" showed no tooltip`);
+    }
+    // View data by keyboard alone: Tab reaches the summary from the plot, Enter opens the table.
+    await page.keyboard.press('Tab');
+    const onSummary = await figure.locator('.ui-chart-data summary').evaluate((element) => element === document.activeElement);
+    if (!onSummary) fail(`${name}: Tab from chart "${title}" did not reach View data`);
+    await figure.locator('.ui-chart-data summary').focus();
+    await page.keyboard.press('Enter');
+    if (!(await figure.locator('.ui-chart-data[open] table').isVisible())) fail(`${name}: Enter on View data of "${title}" did not open its table`);
   }
+};
+
+/** Machine → desktop, then Source → Work, leaves no series; the charts must say so rather than crash the page. */
+const emptyFilter = async (page, label) => {
+  await page.getByRole('group', { name: 'Machine' }).getByRole('button', { name: 'desktop' }).click();
+  await page.getByRole('group', { name: 'Source' }).getByRole('button', { name: 'Work' }).click();
+  if (!(await page.locator('main h1').isVisible())) {
+    fail(`${label}: the page unmounted after Machine desktop, Source Work`);
+    return;
+  }
+  const empty = await page.locator('figure.ui-chart[data-empty]').count();
+  if (empty !== 3) fail(`${label}: Machine desktop, Source Work shows ${empty} empty line charts, expected 3`);
 };
 
 try {
@@ -105,7 +133,8 @@ try {
   for (const { width, height, scheme } of modes) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, reducedMotion: 'reduce' });
     await context.addInitScript(recordViolations);
-    for (const { name, hash } of pages) {
+    for (const pageSpec of pages) {
+      const { name, hash } = pageSpec;
       const page = await context.newPage();
       const consoleErrors = [];
       page.on('console', (message) => message.type() === 'error' && consoleErrors.push(message.text()));
@@ -128,6 +157,16 @@ try {
         return { text: element?.textContent, outline: style?.outlineStyle, top: element?.getBoundingClientRect().top };
       });
       if (skip.text !== 'Skip to content' || skip.outline !== 'solid' || (skip.top ?? -1) < 0) fail(`${label}: first Tab does not show the skip link with a ring: ${JSON.stringify(skip)}`);
+      // Enter on the skip link moves focus to main and leaves the route alone.
+      const heading = await page.locator('main h1').textContent();
+      await page.keyboard.press('Enter');
+      const skipped = await page.evaluate(() => ({ hash: window.location.hash, focus: document.activeElement?.id }));
+      const headingAfter = await page.locator('main h1').textContent().catch(() => null);
+      if (skipped.hash !== hash || skipped.focus !== 'main' || headingAfter !== heading) {
+        fail(`${label}: the skip link went to ${skipped.hash} with focus on #${skipped.focus} and h1 "${headingAfter}", expected ${hash}, #main, "${heading}"`);
+        await page.goto(BASE + hash);
+        await page.locator('main h1').waitFor();
+      }
 
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       for (const violation of axe.violations) fail(`${label}: axe ${violation.id} (${violation.nodes.length}): ${violation.nodes[0]?.target.join(' ')}`);
@@ -136,7 +175,14 @@ try {
       const shot = async (state) => {
         if (screenshots && name === 'components') await page.screenshot({ path: `screenshots/${name}-${state}-${width}-${scheme}.png` });
       };
-      await exercise(page, name, shot);
+      await exercise(page, pageSpec, shot);
+
+      // Every table, the opened View data tables included, fits its column: no column hides off the edge.
+      const wide = await page.$$eval('.ui-table-scroll', (regions) =>
+        regions.filter((region) => region.scrollWidth > region.clientWidth).map((region) => `${region.getAttribute('aria-label')} by ${region.scrollWidth - region.clientWidth}px`),
+      );
+      for (const table of wide) fail(`${label}: table ${table} scrolls sideways`);
+      if (name === 'hub-overview') await emptyFilter(page, label);
       const violations = await page.evaluate(() => window.__csp);
       for (const violation of violations) fail(`${label}: CSP violation ${violation}`);
       for (const error of consoleErrors) fail(`${label}: console error ${error}`);

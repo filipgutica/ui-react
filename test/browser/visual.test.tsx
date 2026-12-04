@@ -5,6 +5,7 @@ import { Badge } from '../../src/components/badge.js';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../../src/components/dropdown-menu.js';
 import { LineChart } from '../../src/components/line-chart.js';
 import { SectionHeader } from '../../src/components/section-header.js';
+import { StackedBarChart } from '../../src/components/stacked-bar-chart.js';
 import { SegmentedControl } from '../../src/components/segmented-control.js';
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from '../../src/components/select.js';
 import { StatusLine } from '../../src/components/status-line.js';
@@ -186,6 +187,7 @@ describe('at 390px', () => {
     await expect.poll(() => screen.queryByRole('menuitem', { name: 'Copy link' })).not.toBeNull();
     expect(height(screen.getByRole('menuitem', { name: 'Copy link' }))).toBeGreaterThanOrEqual(44);
     await userEvent.keyboard('{Escape}');
+    expect(height(screen.getByText('View data'))).toBeGreaterThanOrEqual(44);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
   });
 
@@ -194,5 +196,76 @@ describe('at 390px', () => {
     const cell = screen.getByText(/A long note/);
     expect(getComputedStyle(cell).whiteSpace).toBe('normal');
     expect(cell.getBoundingClientRect().height).toBeGreaterThan(40);
+  });
+});
+
+describe('charts', () => {
+  const rects = (slot: number) => [...document.querySelectorAll(`.ui-bar.ui-series-${slot} .recharts-rectangle`)].map((rect) => rect.getBoundingClientRect());
+
+  it('breaks a line at a gap in the middle into two segments', async () => {
+    const gap = [
+      { label: 'W1', a: 1 },
+      { label: 'W2', a: 2 },
+      { label: 'W3', a: null },
+      { label: 'W4', a: 3 },
+      { label: 'W5', a: 2 },
+    ];
+    render(<LineChart title="Gap" data={gap} series={[{ key: 'a', label: 'desktop' }]} />);
+    await expect.poll(() => document.querySelector('.recharts-line-curve')?.getAttribute('d')).toBeTruthy();
+    const path = document.querySelector('.recharts-line-curve')!.getAttribute('d')!;
+    expect(path.match(/M/g), path).toHaveLength(2);
+  });
+
+  const parts = [
+    { key: 'main', label: 'main' },
+    { key: 'delegate', label: 'delegate' },
+  ] as const;
+  const stack = [
+    { label: 'W1', main: 2, delegate: 1 },
+    { label: 'W2', main: 1, delegate: 1 },
+  ];
+
+  it('stacks columns with the first series at the base', async () => {
+    render(<StackedBarChart title="Tokens" data={stack} series={parts} />);
+    await expect.poll(() => rects(2).length).toBe(2);
+    const [base, top] = [rects(1)[0]!, rects(2)[0]!];
+    expect(base.top).toBeGreaterThan(top.top);
+    expect(top.bottom).toBeCloseTo(base.top, 0);
+  });
+
+  it('stacks rows with the first series at the start', async () => {
+    render(<StackedBarChart title="Tokens" data={stack} series={parts} orientation="horizontal" />);
+    await expect.poll(() => rects(2).length).toBe(2);
+    const [start, end] = [rects(1)[0]!, rects(2)[0]!];
+    expect(start.left).toBeLessThan(end.left);
+    expect(end.left).toBeCloseTo(start.right, 0);
+  });
+
+  it('plots a series keyed "total" from its own values, with the row total at the end', async () => {
+    render(
+      <StackedBarChart
+        title="Tokens"
+        orientation="horizontal"
+        data={[{ label: 'opus', total: 1500, other: 500 }]}
+        series={[
+          { key: 'total', label: 'cached' },
+          { key: 'other', label: 'other' },
+        ]}
+      />,
+    );
+    await expect.poll(() => rects(2).length).toBe(1);
+    expect(rects(1)[0]!.width / rects(2)[0]!.width).toBeCloseTo(3, 1);
+    expect([...document.querySelectorAll('.recharts-cartesian-axis-tick-value')].map((tick) => tick.textContent)).toContain('2,000');
+  });
+
+  it('keeps a live region mounted and fills it with the values the arrow keys reach', async () => {
+    render(<LineChart title="Rounds per run" data={data} series={series} />);
+    await expect.poll(() => document.querySelector('.recharts-surface[tabindex="0"]')).not.toBeNull();
+    const status = document.querySelector('.ui-chart-tooltip[role="status"]');
+    expect(status).not.toBeNull();
+    expect(status!.textContent).toBe('');
+    (document.querySelector('.recharts-surface[tabindex="0"]') as SVGElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.poll(() => status!.textContent).toBe('W2desktop 0work laptop 5');
   });
 });
