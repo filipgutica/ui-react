@@ -63,23 +63,23 @@ export const machines = [
 
 export type ActivityKind = 'Correction' | 'Review round' | 'Delegate' | 'Session';
 export const activity: Array<{ when: string; machine: string; kind: ActivityKind; detail: string; countsOnly?: boolean }> = [
-  { when: 'Dec 4 07:52', machine: 'work laptop', kind: 'Session', detail: '28 prompts · 5 delegates · 1 review round', countsOnly: true },
-  { when: 'Dec 4 07:40', machine: 'laptop', kind: 'Correction', detail: 'The agent renamed a public prop that the brief said to keep.' },
-  { when: 'Dec 4 07:15', machine: 'work laptop', kind: 'Review round', detail: 'Run 5d1e · round 2 · 0 blockers, 1 should', countsOnly: true },
-  { when: 'Dec 4 06:58', machine: 'laptop', kind: 'Delegate', detail: 'Implementation · 1 follow-up' },
-  { when: 'Dec 4 06:02', machine: 'laptop', kind: 'Session', detail: '14 prompts · 2 delegates · 1 correction' },
-  { when: 'Dec 3 22:11', machine: 'desktop', kind: 'Correction', detail: 'The user asked for the release notes in the order the changes shipped.' },
-  { when: 'Dec 3 21:24', machine: 'desktop', kind: 'Correction', detail: 'The agent ran the slow test suite when one file had changed.' },
-  { when: 'Dec 3 15:08', machine: 'desktop', kind: 'Delegate', detail: 'Review' },
-  { when: 'Dec 3 14:22', machine: 'desktop', kind: 'Delegate', detail: 'Implementation' },
-  { when: 'Dec 3 13:30', machine: 'work laptop', kind: 'Delegate', detail: 'Review', countsOnly: true },
+  { when: 'Dec\u00a04 07:52', machine: 'work laptop', kind: 'Session', detail: '28 prompts · 5 delegates · 1 review round', countsOnly: true },
+  { when: 'Dec\u00a04 07:40', machine: 'laptop', kind: 'Correction', detail: 'The agent renamed a public prop that the brief said to keep.' },
+  { when: 'Dec\u00a04 07:15', machine: 'work laptop', kind: 'Review round', detail: 'Run 5d1e · round 2 · 0 blockers, 1 should', countsOnly: true },
+  { when: 'Dec\u00a04 06:58', machine: 'laptop', kind: 'Delegate', detail: 'Implementation · 1 follow-up' },
+  { when: 'Dec\u00a04 06:02', machine: 'laptop', kind: 'Session', detail: '14 prompts · 2 delegates · 1 correction' },
+  { when: 'Dec\u00a03 22:11', machine: 'desktop', kind: 'Correction', detail: 'The user asked for the release notes in the order the changes shipped.' },
+  { when: 'Dec\u00a03 21:24', machine: 'desktop', kind: 'Correction', detail: 'The agent ran the slow test suite when one file had changed.' },
+  { when: 'Dec\u00a03 15:08', machine: 'desktop', kind: 'Delegate', detail: 'Review' },
+  { when: 'Dec\u00a03 14:22', machine: 'desktop', kind: 'Delegate', detail: 'Implementation' },
+  { when: 'Dec\u00a03 13:30', machine: 'work laptop', kind: 'Delegate', detail: 'Review', countsOnly: true },
 ];
 
 export const nightlyRuns = [
-  { night: 'Dec 4', scored: '52 of 110', requests: 2, pushed: '3 of 3', failed: false, note: '' },
-  { night: 'Dec 3', scored: '44 of 101', requests: 3, pushed: '3 of 3', failed: false, note: '' },
-  { night: 'Dec 2', scored: '0 of 88', requests: 4, pushed: '2 of 3', failed: true, note: 'Classify hit the daily cap; the night’s prompts stay unscored' },
-  { night: 'Dec 1', scored: '35 of 35', requests: 1, pushed: '1 of 3', failed: false, note: 'Work laptop offline' },
+  { night: 'Dec\u00a04', scored: '52 of 110', requests: 2, pushed: '3 of 3', failed: false, note: '' },
+  { night: 'Dec\u00a03', scored: '44 of 101', requests: 3, pushed: '3 of 3', failed: false, note: '' },
+  { night: 'Dec\u00a02', scored: '0 of 88', requests: 4, pushed: '2 of 3', failed: true, note: 'Classify hit the daily cap; the night’s prompts stay unscored' },
+  { night: 'Dec\u00a01', scored: '35 of 35', requests: 1, pushed: '1 of 3', failed: false, note: 'Work laptop offline' },
 ];
 
 export const excluded = [
@@ -119,15 +119,15 @@ export const memoryMachines = [
 ];
 
 export const memoryChanges = [
-  { when: 'Dec 4 07:10', change: 'Added', subject: 'test-scope', guidance: 'Run one focused test file while iterating.', from: 'laptop' },
-  { when: 'Dec 4 06:35', change: 'Added', subject: 'release-notes', guidance: 'List changes in the order they shipped.', from: 'desktop' },
-  { when: 'Dec 3 18:02', change: 'Trigger added', subject: 'public-api', guidance: 'Keep public prop names unless the brief changes them.', from: 'laptop' },
-  { when: 'Dec 3 13:45', change: 'Withdrawn', subject: 'commit-size', guidance: 'Earlier wording; replaced the same minute.', from: 'desktop' },
-  { when: 'Dec 3 08:46', change: 'Superseded', subject: 'review-loop', guidance: 'Stop a review loop after three rounds without progress and ask…', from: 'desktop' },
+  { when: 'Dec\u00a04 07:10', change: 'Added', subject: 'test-scope', guidance: 'Run one focused test file while iterating.', from: 'laptop' },
+  { when: 'Dec\u00a04 06:35', change: 'Added', subject: 'release-notes', guidance: 'List changes in the order they shipped.', from: 'desktop' },
+  { when: 'Dec\u00a03 18:02', change: 'Trigger added', subject: 'public-api', guidance: 'Keep public prop names unless the brief changes them.', from: 'laptop' },
+  { when: 'Dec\u00a03 13:45', change: 'Withdrawn', subject: 'commit-size', guidance: 'Earlier wording; replaced the same minute.', from: 'desktop' },
+  { when: 'Dec\u00a03 08:46', change: 'Superseded', subject: 'review-loop', guidance: 'Stop a review loop after three rounds without progress and ask…', from: 'desktop' },
 ];
 
 export const confirmations = [
-  { when: 'Dec 3 08:24', subject: 'release-notes', guidance: 'List changes in the order they shipped.', on: 'desktop', revoked: false },
-  { when: 'Dec 2 19:40', subject: 'public-api', guidance: 'Keep public prop names unless the brief changes them.', on: 'laptop', revoked: false },
-  { when: 'Nov 29 16:12', subject: 'commit-size', guidance: 'Earlier commit-size rule.', on: 'laptop', revoked: true },
+  { when: 'Dec\u00a03 08:24', subject: 'release-notes', guidance: 'List changes in the order they shipped.', on: 'desktop', revoked: false },
+  { when: 'Dec\u00a02 19:40', subject: 'public-api', guidance: 'Keep public prop names unless the brief changes them.', on: 'laptop', revoked: false },
+  { when: 'Nov\u00a029 16:12', subject: 'commit-size', guidance: 'Earlier commit-size rule.', on: 'laptop', revoked: true },
 ];

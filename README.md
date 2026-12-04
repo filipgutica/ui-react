@@ -34,7 +34,7 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 | `components/segmented-control` | `SegmentedControl` | Two to five short options that apply at once, such as a filter |
 | `components/select` | `Select`, `SelectLabel`, `SelectTrigger`, `SelectContent`, `SelectItem` | One choice from a longer list, such as a week |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuSeparator` | Two or more secondary actions behind a "…" trigger |
-| `components/table` | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | One-line data rows; long cells marked `wrap` wrap at phone width, and a table still too wide scrolls in its own keyboard-reachable region |
+| `components/table` | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | One-line data rows; at phone width text cells wrap so the table fits, and a table still too wide scrolls in its own keyboard-reachable region |
 | `components/line-chart` | `LineChart` | A trend over a few periods, up to 3 series |
 | `components/stacked-bar-chart` | `StackedBarChart` | Parts of a whole per period (`orientation="vertical"`) or per item with totals (`"horizontal"`), up to 3 series |
 

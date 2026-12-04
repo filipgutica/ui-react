@@ -201,7 +201,11 @@
     /* A filter wider than the phone wraps under its label and scrolls inside its own track. */
     .ui-segmented-field { flex-wrap: wrap; max-width: 100%; }
     .ui-segmented { overflow-x: auto; scrollbar-width: none; }
-    /* Long text cells wrap instead of pushing the table wider; the scroll region stays as the fallback. */
-    .ui-table td[data-wrap] { min-width: 11rem; max-width: none; white-space: normal; overflow: visible; padding-block: var(--space-2); }
+    /* Text cells and headers wrap so the table fits the phone; numbers stay on one line. A table that is
+       still too wide scrolls inside its region. */
+    .ui-table th, .ui-table td:not([data-numeric]) { white-space: normal; }
+    .ui-table th { vertical-align: bottom; }
+    .ui-table td { padding-block: var(--space-2); }
+    .ui-table td[data-wrap] { min-width: 9rem; max-width: none; overflow: visible; }
   }
 }

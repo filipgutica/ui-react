@@ -7,8 +7,9 @@ export type TableProps = ComponentProps<'table'> & {
 };
 
 /**
- * A data table of one-line rows. When it is wider than its column it scrolls inside its own region, which
- * then takes a Tab stop so a keyboard can scroll it. At phone width, cells marked `wrap` wrap instead.
+ * A data table of one-line rows. At phone width, text cells and headers wrap so the table fits; numbers
+ * stay on one line. A table still wider than its column scrolls inside its own region, which then takes a
+ * Tab stop so a keyboard can scroll it.
  */
 export const Table = ({ label, className, ...props }: TableProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -59,7 +60,7 @@ export const TableHead = ({ numeric, scope = 'col', ...props }: ComponentProps<'
 
 export type TableCellProps = ComponentProps<'td'> &
   Numeric & {
-    /** Long text: ellipsis on wide screens, wraps at phone width. */
+    /** Long text: cut with an ellipsis at 32rem on wide screens; it wraps in full at phone width. */
     wrap?: boolean;
     /** Secondary text, in the muted colour. */
     muted?: boolean;
