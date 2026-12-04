@@ -16,4 +16,4 @@
 - Colours come from design-system tokens only; dark mode follows the tokens. No `dark:` variants, colour-scheme queries, or compiled selectors outside `.ui-*` (`pnpm lint` fails on them; it reads `dist/`, so build first).
 - Component looks follow the design system's `language/components.md`; read the component's section before changing it.
 - One entry point per component under `src/components/`; no root index. Pin dependencies exactly.
-- Releases run only from `main` through CI (`semantic-release`). Never publish, tag, or force-push by hand.
+- Releases run only from `main` through CI (`semantic-release`). Never publish, tag, or force-push by hand. The one exception is the `v0.0.0` baseline tag on the root commit; the README's Release section says how it is pushed.
