@@ -27,6 +27,19 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Log' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
   });
+
+  it('moves focus to main from the skip link without changing the URL, which a hash router reads as a route', async () => {
+    window.location.hash = '#/hub/overview';
+    render(
+      <AppShell brand="Hub" links={[{ href: '#/hub/overview', label: 'Overview', current: true }]}>
+        <h1>Overview</h1>
+      </AppShell>,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('main')).toHaveFocus();
+    expect(window.location.hash).toBe('#/hub/overview');
+  });
 });
 
 describe('SegmentedControl', () => {
