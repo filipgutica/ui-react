@@ -1,0 +1,82 @@
+import { useId } from 'react';
+import { CartesianGrid, Line, LineChart as RechartsLineChart, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  ChartDataTable,
+  ChartLegend,
+  ChartTitle,
+  ChartTooltip,
+  checkSeries,
+  defaultFormat,
+  niceMax,
+  TICK,
+  seriesClass,
+  type ChartBaseProps,
+} from '../lib/chart.js';
+
+export type { ChartRow, ChartSeries } from '../lib/chart.js';
+
+export type LineChartProps<K extends string> = ChartBaseProps<K> & {
+  /** Names the category column in the data table. */
+  categoryLabel?: string;
+};
+
+/**
+ * A trend over a few periods, one line per series. Colours and dashes come from the series' position; the
+ * legend shows each series' latest value; "View data" holds every value as a table. No animation.
+ */
+export const LineChart = <K extends string>({
+  title,
+  headingLevel,
+  data,
+  series,
+  formatValue = defaultFormat,
+  unit,
+  note,
+  categoryLabel = 'Period',
+}: LineChartProps<K>) => {
+  checkSeries(series, 'LineChart');
+  const titleId = useId();
+  const values = data.flatMap((row) => series.map((item): unknown => row[item.key]).filter((value): value is number => typeof value === 'number'));
+  const top = niceMax(Math.max(0, ...values));
+  const first = data[0]?.label;
+  const last = data.at(-1)?.label;
+
+  return (
+    <figure data-slot="line-chart" className="ui-chart" aria-labelledby={titleId}>
+      <ChartTitle id={titleId} level={headingLevel}>
+        {title}
+      </ChartTitle>
+      <div className="ui-chart-plot">
+        <RechartsLineChart
+          responsive
+          style={{ width: '100%', height: '100%' }}
+          data={[...data]}
+          title={title}
+          desc={`Line chart, ${series.map((item) => item.label).join(', ')}, ${first ?? ''} to ${last ?? ''}. Use the arrow keys to move between ${categoryLabel.toLowerCase()}s, or open View data.`}
+          margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+        >
+          <CartesianGrid horizontal={false} vertical={false} />
+          <XAxis dataKey="label" tick={TICK} ticks={first && last ? [first, last] : []} interval={0} tickLine={false} tickMargin={8} padding={{ left: 12, right: 12 }} />
+          <YAxis domain={[0, top]} tick={TICK} ticks={[0, top]} tickFormatter={formatValue} tickLine={false} axisLine={false} width="auto" />
+          <Tooltip isAnimationActive={false} cursor={{ strokeWidth: 1 }} content={(props) => <ChartTooltip {...props} format={formatValue} />} />
+          {series.map((item, index) => (
+            <Line
+              key={item.key}
+              className={`ui-line ${seriesClass(item, index)}`}
+              dataKey={item.key}
+              name={item.label}
+              type="linear"
+              connectNulls={false}
+              isAnimationActive={false}
+              dot={{ r: 3, className: `ui-dot ${seriesClass(item, index)}` }}
+              activeDot={{ r: 4, className: `ui-dot ${seriesClass(item, index)}` }}
+            />
+          ))}
+        </RechartsLineChart>
+      </div>
+      <ChartLegend data={data} series={series} format={formatValue} withValues shape="line" />
+      {note ? <p className="ui-chart-note">{note}</p> : null}
+      <ChartDataTable title={title} data={data} series={series} format={formatValue} unit={unit} categoryLabel={categoryLabel} withTotal={false} />
+    </figure>
+  );
+};
