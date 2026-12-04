@@ -26,7 +26,7 @@
     "lint": "eslint . --max-warnings=0 && node scripts/lint-css.mjs",
     "test": "vitest run",
     "test:docs": "pnpm --dir docs build && node scripts/docs-check.mjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm build && pnpm test && pnpm test:docs && pnpm pack --dry-run && publint",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm test:docs && pnpm pack --dry-run && publint",
     "screenshots": "pnpm build && pnpm --dir docs build && node scripts/docs-check.mjs --screenshots",
     "release": "semantic-release",
     "release:dry-run": "semantic-release --dry-run --no-ci"

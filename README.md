@@ -2,7 +2,7 @@
 
 React components on [Base UI](https://base-ui.com), drawn with [`@filipgutica/design-system`](https://github.com/filipgutica/design-system) tokens. The components follow shadcn/ui's model: Base UI parts composed in this repository, then shipped as one versioned package. Charts wrap [Recharts](https://recharts.github.io).
 
-The package ships compiled CSS, so an app needs no Tailwind. Every colour is a design-system token, so dark mode and themes follow the tokens. Nothing renders an inline `<style>` element or an HTML `style` attribute, so pages can run under `style-src 'self'; style-src-attr 'none'`.
+The package ships compiled CSS, so an app needs no Tailwind. Every colour is a design-system token, so dark mode and themes follow the tokens. Nothing renders an inline `<style>` element. Base UI and Recharts set some styles through React's `style` prop, which a client-rendered page applies through the CSSOM, so client-rendered pages run under `style-src 'self'; style-src-attr 'none'`. Server rendering would turn those into `style` attributes, which that policy blocks.
 
 ## Install
 
@@ -63,12 +63,14 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 
 ## Develop
 
+Development needs Node 24 (`.nvmrc`); jsdom 30 and semantic-release need Node 22.22 or later, above the package's own `>=22.12` floor for consumers.
+
 ```sh
 corepack enable
 pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 pnpm dev     # docs at http://127.0.0.1:5173
-pnpm check   # typecheck, lint, build, unit and browser tests, docs CSP and axe checks, pack, publint
+pnpm check   # build, typecheck, lint, unit and browser tests, docs CSP and axe checks, pack, publint
 ```
 
 `docs/` is a private workspace package that consumes the built package through its exports, as an app would. Its Hub preview (`#/hub/overview`) composes four application pages from illustrative fixture data.

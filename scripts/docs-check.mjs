@@ -48,12 +48,14 @@ const recordViolations = () => {
 };
 
 /** Exercise the interactive parts, so any style or script they add runs under the policy. */
-const exercise = async (page, name) => {
+const exercise = async (page, name, shot) => {
   if (name === 'hub-reports' || name === 'components') {
     const trigger = page.locator('[data-slot="select-trigger"]:not([disabled])').first();
     await trigger.click();
     const option = page.getByRole('option').nth(1);
     await option.waitFor();
+    await option.hover();
+    await shot('select-open');
     await option.click();
     await page.locator('[data-slot="dropdown-menu-trigger"]').first().focus();
     await page.keyboard.press('Enter');
@@ -61,6 +63,7 @@ const exercise = async (page, name) => {
       .waitForFunction(() => document.activeElement?.getAttribute('role') === 'menuitem' && document.activeElement.textContent, null, { timeout: 2000 })
       .then((handle) => handle.jsonValue(), () => null);
     if (focusedItem !== 'Copy link') fail(`${name}: Enter on the menu trigger focused ${focusedItem}, not the first item`);
+    await shot('menu-open');
     await page.keyboard.press('Escape');
     const returned = await page
       .waitForFunction(() => document.activeElement?.getAttribute('data-slot') === 'dropdown-menu-trigger', null, { timeout: 2000 })
@@ -129,7 +132,11 @@ try {
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       for (const violation of axe.violations) fail(`${label}: axe ${violation.id} (${violation.nodes.length}): ${violation.nodes[0]?.target.join(' ')}`);
 
-      await exercise(page, name);
+      // Open-state captures show the viewport around the floating layer.
+      const shot = async (state) => {
+        if (screenshots && name === 'components') await page.screenshot({ path: `screenshots/${name}-${state}-${width}-${scheme}.png` });
+      };
+      await exercise(page, name, shot);
       const violations = await page.evaluate(() => window.__csp);
       for (const violation of violations) fail(`${label}: CSP violation ${violation}`);
       for (const error of consoleErrors) fail(`${label}: console error ${error}`);

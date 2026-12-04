@@ -7,19 +7,11 @@
  * Recipes follow the design system's components.md and components.html. Base UI renders no <style>
  * element under the library's CSPProvider, so the scrollbar rule it would inject lives here.
  */
-@layer base, components, utilities;
+@layer base, components;
 
-@import "tailwindcss/utilities" layer(utilities);
-
-/* Components draw with the ui-* classes below. Utilities are available for layout; with no Tailwind palette,
-   type scale, or radii they resolve to the design system's tokens, and `reference` stops Tailwind from
-   redeclaring a token (such as --color-text) on :root. */
-@theme inline reference {
-  --*: initial;
-  --spacing: 0.25rem;
-  --color-text: var(--color-text);
-  --color-muted: var(--color-muted);
-}
+/* No Tailwind utilities ship: the package would otherwise add global classes such as .table or .hidden to
+   every page that loads it. Components draw with the ui-* classes below; `pnpm lint` fails on any other
+   compiled selector. */
 
 @layer components {
   /* Base UI's scrollbar rule, normally an inline <style> element. */

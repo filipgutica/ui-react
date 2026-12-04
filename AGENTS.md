@@ -12,8 +12,8 @@
 
 ## Rules the code cannot tell you
 
-- Hub pages run under `style-src 'self'; style-src-attr 'none'; connect-src 'none'`. Never render `<style>`, `dangerouslySetInnerHTML`, or HTML `style` attributes; React's `style` prop is applied through the CSSOM and is allowed. Wrap any new Base UI root that renders a `<style>` in `CSPProvider disableStyleElements` and put its CSS in `src/styles.css`. `pnpm test:docs` fails on any CSP violation.
-- Colours come from design-system tokens only; dark mode follows the tokens. No `dark:` variants or colour-scheme queries (`pnpm lint` fails on them).
+- Hub pages are client-rendered under `style-src 'self'; style-src-attr 'none'; connect-src 'none'`. Never render `<style>`, `dangerouslySetInnerHTML`, or HTML `style` attributes; React's `style` prop is applied through the CSSOM on the client and is allowed (server rendering would break it). Wrap any new Base UI root that renders a `<style>` in `CSPProvider disableStyleElements` and put its CSS in `src/styles.css`. `pnpm test:docs` fails on any CSP violation.
+- Colours come from design-system tokens only; dark mode follows the tokens. No `dark:` variants, colour-scheme queries, or compiled selectors outside `.ui-*` (`pnpm lint` fails on them; it reads `dist/`, so build first).
 - Component looks follow the design system's `language/components.md`; read the component's section before changing it.
 - One entry point per component under `src/components/`; no root index. Pin dependencies exactly.
 - Releases run only from `main` through CI (`semantic-release`). Never publish, tag, or force-push by hand.

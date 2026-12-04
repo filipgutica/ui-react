@@ -1,21 +1,24 @@
 {
   "permissions": {
     "deny": [
-      "Bash(npm publish:*)",
-      "Bash(pnpm publish:*)",
-      "Bash(npx --yes pnpm@10.34.7 publish:*)",
-      "Bash(pnpm release:*)",
-      "Bash(npx semantic-release:*)",
-      "Bash(pnpm exec semantic-release:*)",
+      "Bash(gh release create:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(git push --force-with-lease:*)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
-      "Bash(git push --force-with-lease:*)",
-      "Bash(git push origin main:*)",
       "Bash(git push origin HEAD:main:*)",
-      "Bash(npm unpublish:*)",
+      "Bash(git push origin main:*)",
       "Bash(npm dist-tag:*)",
-      "Bash(gh release create:*)",
-      "Bash(gh repo delete:*)"
+      "Bash(npm publish:*)",
+      "Bash(npm unpublish:*)",
+      "Bash(npx --yes pnpm@10.34.7 exec semantic-release:*)",
+      "Bash(npx --yes pnpm@10.34.7 publish:*)",
+      "Bash(npx --yes pnpm@10.34.7 release:*)",
+      "Bash(npx semantic-release:*)",
+      "Bash(pnpm dlx semantic-release:*)",
+      "Bash(pnpm exec semantic-release:*)",
+      "Bash(pnpm publish:*)",
+      "Bash(pnpm release:*)"
     ]
   }
 }
