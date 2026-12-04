@@ -30,7 +30,17 @@ describe('LineChart', () => {
 
   it('rejects a fourth series', () => {
     const four = [...series, { key: 'phone', label: 'phone' }] as const;
-    expect(() => render(<LineChart title="Too many" data={[]} series={four} />)).toThrow(/1 to 3 series/);
+    expect(() => render(<LineChart title="Too many" data={[]} series={four} />)).toThrow(/up to 3 series/);
+  });
+
+  it('says there is no data when a filter leaves no series, and plots again when one returns', () => {
+    const none: ReadonlyArray<(typeof series)[number]> = [];
+    const { rerender } = render(<LineChart title="Rounds per run" data={data} series={none} />);
+    expect(screen.getByRole('figure', { name: 'Rounds per run' })).toHaveTextContent('No data to show.');
+    expect(screen.queryByText('View data')).not.toBeInTheDocument();
+    rerender(<LineChart title="Rounds per run" data={data} series={series} />);
+    expect(screen.queryByText('No data to show.')).not.toBeInTheDocument();
+    expect(screen.getByText('View data')).toBeInTheDocument();
   });
 });
 
@@ -48,5 +58,10 @@ describe('StackedBarChart', () => {
     );
     const cells = within(screen.getByRole('table', { hidden: true })).getAllByRole('cell', { hidden: true });
     expect(cells.map((cell) => cell.textContent)).toEqual(['1,500', '–', '1,500']);
+  });
+
+  it('says there is no data when it has no rows', () => {
+    render(<StackedBarChart title="Tokens" data={[]} series={[{ key: 'main', label: 'main' }]} orientation="horizontal" />);
+    expect(screen.getByRole('figure', { name: 'Tokens' })).toHaveTextContent('No data to show.');
   });
 });

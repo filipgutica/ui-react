@@ -6,6 +6,8 @@ import {
   ChartTitle,
   ChartTooltip,
   checkSeries,
+  EmptyChart,
+  isEmptyChart,
   defaultFormat,
   niceMax,
   TICK,
@@ -43,7 +45,7 @@ export const StackedBarChart = <K extends string>({
 }: StackedBarChartProps<K>) => {
   checkSeries(series, 'StackedBarChart');
   const titleId = useId();
-  const rows = data.map((row) => ({ ...row, total: formatValue(rowTotal(row, series)) }));
+  if (isEmptyChart(data, series)) return <EmptyChart slot="stacked-bar-chart" titleId={titleId} title={title} headingLevel={headingLevel} />;
   const top = niceMax(Math.max(0, ...data.map((row) => rowTotal(row, series))));
   const horizontal = orientation === 'horizontal';
   const first = data[0]?.label;

@@ -30,10 +30,10 @@ describe('niceMax', () => {
 });
 
 describe('checkSeries', () => {
-  it('accepts one to three series and rejects the rest at the boundary', () => {
+  it('accepts up to three series, none included, and rejects more at the boundary', () => {
     expect(() => checkSeries([1], 'LineChart')).not.toThrow();
     expect(() => checkSeries([1, 2, 3], 'LineChart')).not.toThrow();
-    expect(() => checkSeries([], 'LineChart')).toThrow(/1 to 3 series; got 0/);
+    expect(() => checkSeries([], 'LineChart')).not.toThrow();
     expect(() => checkSeries([1, 2, 3, 4], 'LineChart')).toThrow(/got 4/);
   });
 });

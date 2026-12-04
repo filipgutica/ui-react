@@ -59,6 +59,7 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 - `null` or a missing value is a gap; `0` is a value.
 - The key line under the chart shows each series' latest value, and its period when that is not the last one.
 - Each chart is a named figure. Its plot takes Tab focus, and the arrow keys move between periods. "View data" opens every value as a table.
+- With no series, such as after a filter, or no rows, the chart keeps its title and says "No data to show." More than 3 series throws.
 - Nothing animates.
 
 ## Develop

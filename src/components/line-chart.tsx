@@ -6,6 +6,8 @@ import {
   ChartTitle,
   ChartTooltip,
   checkSeries,
+  EmptyChart,
+  isEmptyChart,
   defaultFormat,
   niceMax,
   TICK,
@@ -36,6 +38,7 @@ export const LineChart = <K extends string>({
 }: LineChartProps<K>) => {
   checkSeries(series, 'LineChart');
   const titleId = useId();
+  if (isEmptyChart(data, series)) return <EmptyChart slot="line-chart" titleId={titleId} title={title} headingLevel={headingLevel} />;
   const values = data.flatMap((row) => series.map((item): unknown => row[item.key]).filter((value): value is number => typeof value === 'number'));
   const top = niceMax(Math.max(0, ...values));
   const first = data[0]?.label;

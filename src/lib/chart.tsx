@@ -17,7 +17,7 @@ export type ChartBaseProps<K extends string> = {
   /** Heading level of the title. */
   headingLevel?: 2 | 3;
   data: ReadonlyArray<ChartRow<K>>;
-  /** One to three series. */
+  /** Up to three series. With none, or with no rows, the chart shows its title and "No data to show." */
   series: ReadonlyArray<ChartSeries<K>>;
   /** Formats values on the axis, legend, tooltip, and data table. */
   formatValue?: (value: number) => string;
@@ -34,12 +34,15 @@ export const TICK = { fill: 'currentColor' } as const;
 
 export const defaultFormat = (value: number): string => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-/** Validates the series count once, at the component boundary. */
+/** Validates the series count once, at the component boundary. None is allowed: a filter can leave none. */
 export const checkSeries = (series: ReadonlyArray<unknown>, component: string): void => {
-  if (series.length < 1 || series.length > MAX_SERIES) {
-    throw new RangeError(`${component} takes 1 to ${MAX_SERIES} series; got ${series.length}.`);
+  if (series.length > MAX_SERIES) {
+    throw new RangeError(`${component} takes up to ${MAX_SERIES} series; got ${series.length}.`);
   }
 };
+
+/** True when there is nothing to plot: no series, such as after a filter, or no rows. */
+export const isEmptyChart = (data: ReadonlyArray<unknown>, series: ReadonlyArray<unknown>): boolean => data.length === 0 || series.length === 0;
 
 /** The series' slot: its own, else its 1-based position. */
 export const slotOf = (item: { slot?: 1 | 2 | 3 | undefined }, index: number): number => item.slot ?? index + 1;
@@ -80,6 +83,16 @@ export const ChartTitle = ({ id, level = 2, children }: { id: string; level?: 2 
     </Heading>
   );
 };
+
+/** The figure for a chart with nothing to plot: its title and one muted sentence, so a page around it keeps its layout. */
+export const EmptyChart = ({ slot, titleId, title, headingLevel }: { slot: string; titleId: string; title: string; headingLevel?: 2 | 3 | undefined }) => (
+  <figure data-slot={slot} data-empty="" className="ui-chart" aria-labelledby={titleId}>
+    <ChartTitle id={titleId} level={headingLevel}>
+      {title}
+    </ChartTitle>
+    <p className="ui-chart-empty">No data to show.</p>
+  </figure>
+);
 
 type LegendProps<K extends string> = {
   data: ReadonlyArray<ChartRow<K>>;

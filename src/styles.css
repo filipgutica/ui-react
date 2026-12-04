@@ -171,7 +171,7 @@
   .ui-swatch[data-series="3"] { border-top-style: dotted; border-top-width: 3px; }
   .ui-swatch[data-shape="block"] { width: 0.75rem; height: 0.75rem; border: 0; border-radius: 2px; background: var(--series); }
   .ui-chart-tooltip { display: grid; gap: 0.125rem; min-width: 0; padding: var(--space-2) var(--space-3); white-space: nowrap; }
-  .ui-chart-note { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+  .ui-chart-note, .ui-chart-empty { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
   .ui-chart-data summary { width: fit-content; border-radius: var(--radius-mark); color: var(--color-muted); font-size: var(--text-sm); cursor: pointer; }
   @media (hover: hover) { .ui-chart-data summary:hover { color: var(--color-text); } }
   .ui-chart-data[open] summary { margin-bottom: var(--space-2); }
