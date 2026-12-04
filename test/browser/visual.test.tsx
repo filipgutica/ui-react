@@ -270,4 +270,42 @@ describe('charts', () => {
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => status.textContent).toBe('');
   });
+
+  it('announces the row label and values of a horizontal stacked bar chart', async () => {
+    render(
+      <StackedBarChart
+        title="Tokens by model"
+        orientation="horizontal"
+        data={[
+          { label: 'Opus 5.5', main: 30, delegate: 20 },
+          { label: 'Sol 6.2', main: 5, delegate: 15 },
+        ]}
+        series={[
+          { key: 'main', label: 'main' },
+          { key: 'delegate', label: 'delegate' },
+        ]}
+      />,
+    );
+    await expect.poll(() => document.querySelector('.recharts-surface[tabindex="0"]')).not.toBeNull();
+    const status = page.getByRole('status').element();
+    (document.querySelector('.recharts-surface[tabindex="0"]') as SVGElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.poll(() => status.textContent).toMatch(/^(Opus 5\.5: main 30, delegate 20|Sol 6\.2: main 5, delegate 15)$/);
+  });
+
+  it('clears the announcement when Escape dismisses a hovered tooltip while focus is elsewhere', async () => {
+    render(
+      <>
+        <button type="button">elsewhere</button>
+        <LineChart title="Rounds per run" data={data} series={series} />
+      </>,
+    );
+    await expect.poll(() => document.querySelector('.recharts-surface[tabindex="0"]')).not.toBeNull();
+    const status = page.getByRole('status').element();
+    await userEvent.hover(document.querySelector('.recharts-surface') as Element);
+    await expect.poll(() => status.textContent).not.toBe('');
+    (page.getByRole('button', { name: 'elsewhere' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => status.textContent).toBe('');
+  });
 });

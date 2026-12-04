@@ -58,6 +58,9 @@ export const Overview = () => {
           categoryLabel="Week"
           note="Escaped fixes in W49: desktop 2 of 9 PRs, laptop 1 of 5, work laptop 1 of 8."
         />
+        {machine !== 'all' ? (
+          <p className="ui-meta">Token charts cover all machines. Choose All to see them.</p>
+        ) : (
         <div className="hub-stack">
           <StackedBarChart title="Tokens by week" data={data.tokensByWeek} series={data.tokenSeries} formatValue={data.formatTokens} unit="tokens" categoryLabel="Week" />
           <StackedBarChart
@@ -71,6 +74,7 @@ export const Overview = () => {
             categoryLabel="Model"
           />
         </div>
+        )}
       </div>
       <section className="hub-section" aria-labelledby="machines">
         <SectionHeader id="machines" title="Machines" />

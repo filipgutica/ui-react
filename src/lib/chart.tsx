@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import type { TooltipContentProps, TooltipContentType } from 'recharts';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../components/table.js';
 
@@ -216,9 +216,8 @@ export const ChartTooltip = ({
 };
 
 /**
- * The tooltip content for a chart, the always-present live region that announces the values it shows, and a key
- * handler for the plot. The region empties when Escape dismisses the tooltip, which Recharts does without changing
- * the tooltip's `active` prop.
+ * The tooltip content for a chart and the always-present live region that announces the values it shows. The region
+ * empties when Escape dismisses the tooltip, which Recharts does without changing the tooltip's `active` prop.
  */
 export const useChartTooltip = (format: (value: number) => string) => {
   const [announcement, setAnnouncement] = useState('');
@@ -229,8 +228,13 @@ export const useChartTooltip = (format: (value: number) => string) => {
       {announcement}
     </p>
   );
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') setAnnouncement('');
-  };
-  return { content, region, onKeyDown };
+  // Recharts dismisses a tooltip on Escape anywhere in the document, focus in the plot or not.
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setAnnouncement('');
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+  return { content, region };
 };

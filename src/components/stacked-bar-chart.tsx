@@ -66,14 +66,15 @@ export const StackedBarChart = <K extends string>({
       maxBarSize={horizontal ? 10 : 36}
     />
   ));
-  const tooltip = <Tooltip isAnimationActive={false} content={tooltipParts.content} />;
+  // Horizontal bars carry two category axes (labels and totals); the tooltip reads the label axis.
+  const tooltip = <Tooltip isAnimationActive={false} content={tooltipParts.content} {...(horizontal ? { axisId: 'label' } : {})} />;
 
   return (
     <figure data-slot="stacked-bar-chart" data-orientation={orientation} className="ui-chart" aria-labelledby={titleId}>
       <ChartTitle id={titleId} level={headingLevel}>
         {title}
       </ChartTitle>
-      <div className="ui-chart-plot" data-layout={orientation} onKeyDown={tooltipParts.onKeyDown}>
+      <div className="ui-chart-plot" data-layout={orientation}>
         {horizontal ? (
           <BarChart
             responsive
