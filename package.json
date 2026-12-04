@@ -20,6 +20,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "bootstrap": "pnpm install --frozen-lockfile && pnpm exec playwright install chromium",
     "dev": "pnpm build && pnpm --dir docs dev",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p docs/tsconfig.json --noEmit",

@@ -4,7 +4,7 @@
 
 ## Commands
 
-- Install: `pnpm install --frozen-lockfile`, then `pnpm exec playwright install chromium` once per machine.
+- Set up: `pnpm bootstrap` (installs dependencies and Chromium; CI runs `pnpm bootstrap --with-deps`). Not `pnpm setup`, which is pnpm's own command.
 - Docs on loopback: `pnpm dev` (builds the package, then serves `docs/` at http://127.0.0.1:5173).
 - Everything CI runs: `pnpm check`.
 - One test file: `pnpm exec vitest run test/charts.test.tsx`; browser tests: `pnpm build && pnpm exec vitest run --project browser`.

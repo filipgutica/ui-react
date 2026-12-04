@@ -28,8 +28,7 @@ jobs:
           package-manager-cache: false
           registry-url: https://registry.npmjs.org
       - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm bootstrap --with-deps
       - name: Validate Conventional Commits
         # On the push that creates main, `before` is all zeros; the script then lints the whole history.
         run: pnpm lint:commits "$BEFORE" "$AFTER"

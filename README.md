@@ -40,6 +40,8 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 
 ### Charts
 
+`LineChart` and `StackedBarChart` are the chart API. There is no generic `Chart` entry point; each chart type gets its own entry when one is needed.
+
 ```tsx
 <LineChart
   title="Review rounds per run"
@@ -68,8 +70,7 @@ Development needs Node 24 (`.nvmrc`); jsdom 30 and semantic-release need Node 22
 
 ```sh
 corepack enable
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
+pnpm bootstrap   # install dependencies and Chromium for the browser tests; CI runs `pnpm bootstrap --with-deps`
 pnpm dev     # docs at http://127.0.0.1:5173
 pnpm check   # build, typecheck, lint, unit and browser tests, docs CSP and axe checks, pack, publint
 ```
