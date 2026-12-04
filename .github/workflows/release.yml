@@ -31,7 +31,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Validate Conventional Commits
-        run: pnpm exec commitlint --from "${{ github.event.before }}" --to "${{ github.sha }}" --verbose
+        # On the push that creates main, `before` is all zeros; the script then lints the whole history.
+        run: pnpm lint:commits "$BEFORE" "$AFTER"
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
       - run: pnpm check
       - run: pnpm release
         env:

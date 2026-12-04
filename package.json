@@ -24,6 +24,7 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p docs/tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0 && node scripts/lint-css.mjs",
+    "lint:commits": "bash scripts/lint-commits.sh",
     "test": "vitest run",
     "test:docs": "pnpm --dir docs build && node scripts/docs-check.mjs",
     "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm test:docs && pnpm pack --dry-run && publint",
