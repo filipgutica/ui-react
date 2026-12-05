@@ -81,7 +81,7 @@ pnpm check   # build, typecheck, lint, unit and browser tests, docs CSP and axe 
 
 ## Release
 
-semantic-release publishes from `main` with npm provenance. `feat` releases a minor version, `fix` a patch, and a breaking change a major. Commits follow Conventional Commits, and CI checks them with commitlint (`pnpm lint:commits <before> <after>`; on the push that creates `main` it checks the whole history).
+semantic-release publishes from `main` through npm trusted publishing: the Release workflow's OIDC token (`id-token: write`) authenticates it, so no npm token is stored, and npm signs provenance. `feat` releases a minor version, `fix` a patch, and a breaking change a major. Commits follow Conventional Commits, and CI checks them with commitlint (`pnpm lint:commits <before> <after>`; on the push that creates `main` it checks the whole history).
 
 The first release is 0.1.0. The root commit, `chore: initialize repository`, carries the annotated tag `v0.0.0`, so semantic-release counts from 0.0.0 and the first `feat` makes 0.1.0. That tag is the one tag made by hand. Push it before `main`: the Release workflow runs on the push to `main`, and without the tag it would publish 1.0.0.
 
