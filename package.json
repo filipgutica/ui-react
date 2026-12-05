@@ -1,0 +1,98 @@
+{
+  "name": "@filipgutica/ui-react",
+  "version": "0.0.0-development",
+  "description": "React components on Base UI and Filip's design system, with compiled CSS and token-coloured charts",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "bootstrap": "pnpm install --frozen-lockfile && pnpm exec playwright install chromium",
+    "dev": "pnpm build && pnpm --dir docs dev",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p docs/tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0 && node scripts/lint-css.mjs",
+    "lint:commits": "bash scripts/lint-commits.sh",
+    "test": "vitest run",
+    "test:docs": "pnpm --dir docs build && node scripts/docs-check.mjs",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm test:docs && pnpm pack --dry-run && publint",
+    "screenshots": "pnpm build && pnpm --dir docs build && node scripts/docs-check.mjs --screenshots",
+    "release": "semantic-release",
+    "release:dry-run": "semantic-release --dry-run --no-ci"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@10.34.7",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/filipgutica/ui-react.git"
+  },
+  "bugs": {
+    "url": "https://github.com/filipgutica/ui-react/issues"
+  },
+  "homepage": "https://github.com/filipgutica/ui-react#readme",
+  "peerDependencies": {
+    "@filipgutica/design-system": "^1.0.49",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@eslint/js": "10.0.1",
+    "@filipgutica/design-system": "1.0.49",
+    "@semantic-release/commit-analyzer": "13.0.1",
+    "@semantic-release/github": "12.0.11",
+    "@semantic-release/npm": "13.2.0",
+    "@semantic-release/release-notes-generator": "14.1.1",
+    "@tailwindcss/cli": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "@vitest/browser-playwright": "5.0.5",
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "jsdom": "30.1.3",
+    "playwright": "1.65.1",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "semantic-release": "25.0.9",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vitest": "5.0.5"
+  }
+}
