@@ -6,6 +6,7 @@ import { AppShell } from '@filipgutica/ui-react/components/app-shell';
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Catalogue } from './catalogue';
+import { Dashboard } from './dashboard';
 import { Log, Memory, Overview, Reports } from './hub/pages';
 
 const hubPages: Record<string, { label: string; page: () => ReactNode }> = {
@@ -18,8 +19,8 @@ const hubPages: Record<string, { label: string; page: () => ReactNode }> = {
 const useHash = () => {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
-    const onChange = () => {
-      setHash(window.location.hash);
+    const onChange = (event: HashChangeEvent) => {
+      setHash(new URL(event.newURL).hash);
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
     window.addEventListener('hashchange', onChange);
@@ -28,15 +29,17 @@ const useHash = () => {
   return hash;
 };
 
-/** Hash routes: `#/` is the catalogue; `#/hub/<page>` composes a hub page from fixture data. */
+/** Hash routes: `#/` is the catalogue; `#/dashboard/14/<part>` is the dashboard, focused on a part; `#/hub/<page>` composes a hub page from fixture data. */
 const App = () => {
   const hash = useHash();
   const hubMatch = /^#\/hub\/(\w+)/.exec(hash);
   const hubKey = hubMatch?.[1] && hubMatch[1] in hubPages ? hubMatch[1] : null;
+  const dashboard = /^#\/dashboard(?:\/(14))?(?:\/([\w-]+))?$/.exec(hash);
+  const title = hubKey ? `${hubPages[hubKey]?.label} · Hub preview` : dashboard ? 'Dashboard · ui-react' : 'ui-react';
 
   useEffect(() => {
-    document.title = hubKey ? `${hubPages[hubKey]?.label} · Hub preview` : 'ui-react';
-  }, [hubKey]);
+    document.title = title;
+  }, [title]);
 
   if (hubKey) {
     const Page = hubPages[hubKey]!.page;
@@ -58,11 +61,12 @@ const App = () => {
       brandHref="#/"
       navLabel="Docs"
       links={[
-        { href: '#/', label: 'Components', current: true },
+        { href: '#/', label: 'Components', current: !dashboard },
+        { href: '#/dashboard', label: 'Dashboard', current: dashboard !== null },
         { href: '#/hub/overview', label: 'Hub preview' },
       ]}
     >
-      <Catalogue />
+      {dashboard ? <Dashboard period={dashboard[1] ? '14' : '7'} target={dashboard[2]} /> : <Catalogue />}
     </AppShell>
   );
 };

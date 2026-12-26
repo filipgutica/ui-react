@@ -180,6 +180,32 @@
     .ui-swatch { forced-color-adjust: none; border-color: CanvasText; }
   }
 
+  /* ---------- Stat tile ---------- */
+  .ui-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-4); min-width: 0; }
+  .ui-stat { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); text-decoration: none; }
+  .ui-stat dl { display: grid; gap: var(--space-1); min-width: 0; margin: 0; }
+  .ui-stat-label { color: var(--color-muted); font-size: var(--text-sm); }
+  .ui-stat-value { margin: 0; font: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-ui); font-variant-numeric: tabular-nums; }
+  .ui-stat-context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+  /* Trends sit at the foot of the tile, so they line up across a row whose context lines wrap differently. */
+  .ui-stat-trend { margin-top: auto; padding-top: var(--space-2); }
+  a.ui-stat { transition: background-color var(--duration-fast) var(--ease-out); }
+  @media (hover: hover) { a.ui-stat:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
+
+  /* ---------- Sparkline ---------- */
+  .ui-sparkline { display: grid; gap: var(--space-1); min-width: 0; }
+  /* The plot stretches to its column; strokes keep their width, and an isolated point is a round-capped stroke of no length. */
+  .ui-sparkline svg { display: block; width: 100%; height: 2rem; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ui-sparkline path { vector-effect: non-scaling-stroke; }
+  .ui-sparkline-base { stroke: var(--color-border-subtle); stroke-width: 1; }
+  .ui-sparkline-line { stroke: var(--color-muted); stroke-width: 1.5; }
+  .ui-sparkline-point { stroke: var(--color-muted); stroke-width: 5; }
+  .ui-sparkline-label { color: var(--color-muted); font-size: var(--text-xs); }
+  @media (forced-colors: active) {
+    .ui-sparkline-base { stroke: GrayText; }
+    .ui-sparkline-line, .ui-sparkline-point { stroke: CanvasText; }
+  }
+
   /* ---------- Phone and tablet ---------- */
   @media (max-width: 800px) {
     .ui-nav a { min-height: var(--control-touch); }

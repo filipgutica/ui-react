@@ -35,6 +35,8 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 | `components/select` | `Select`, `SelectLabel`, `SelectTrigger`, `SelectContent`, `SelectItem` | One choice from a longer list, such as a week |
 | `components/dropdown-menu` | `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuSeparator` | Two or more secondary actions behind a "…" trigger |
 | `components/table` | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | One-line data rows; at phone width text cells wrap and column gaps narrow so the table fits, and a table still too wide scrolls in its own keyboard-reachable region |
+| `components/stat-tile` | `StatTile`, `StatGrid` | A few headline counts at the top of an overview, each with its label and a context line; `href` makes the whole tile a link to the records behind it |
+| `components/sparkline` | `Sparkline` | A small trend in a stat tile, with its period written under it |
 | `components/line-chart` | `LineChart` | A trend over a few periods, up to 3 series |
 | `components/stacked-bar-chart` | `StackedBarChart` | Parts of a whole per period (`orientation="vertical"`) or per item with totals (`"horizontal"`), up to 3 series |
 
@@ -64,6 +66,21 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 - Each chart is a named figure. Its plot takes Tab focus, and the arrow keys move between periods; the tooltip is a live region, so a screen reader hears each period's values. "View data" opens every value as a table.
 - Nothing animates.
 
+### Dashboards
+
+```tsx
+<StatGrid>
+  <StatTile label="Completed" value={169} context="5 of 7 days recorded" href="/daily">
+    <Sparkline values={[41, null, 37, null, 0, 43, 48]} label="Daily, Nov 28 – Dec 4" />
+  </StatTile>
+</StatGrid>
+```
+
+- A linked tile is one `<a>`, so its content must hold no link or button.
+- In a sparkline, `null` is a gap that keeps its place, `0` is a value, and a value with a gap on both sides is a dot. Screen readers hear the label and how many values are missing.
+- A sparkline shows no values. Put a `LineChart` or a table with the same numbers on the page.
+- The docs' Dashboard (`#/dashboard`) combines the tiles with a period switch, a list of days that need attention, a `LineChart`, and the daily counts.
+
 ## Develop
 
 Development needs Node 24 (`.nvmrc`); jsdom 30 and semantic-release need Node 22.22 or later, above the package's own `>=22.12` floor for consumers.
@@ -77,7 +94,7 @@ pnpm check   # build, typecheck, lint, unit and browser tests, docs CSP and axe 
 
 `docs/` is a private workspace package that consumes the built package through its exports, as an app would. Its Hub preview (`#/hub/overview`) composes four application pages from illustrative fixture data.
 
-`pnpm test:docs` serves the built docs with `vite preview` under the hub's Content-Security-Policy and fails on any CSP violation, axe violation, or sideways scroll of the page or any table at 390px. It also uses the skip link, every chart's plot and View data from the keyboard, and the Overview filters that leave no series. `pnpm screenshots` also saves every docs page at 1200px light and 390px dark to `screenshots/`.
+`pnpm test:docs` serves the built docs with `vite preview` under the hub's Content-Security-Policy and fails on any CSP violation, axe violation, or sideways scroll of the page or any table at 390px. It also uses the skip link, every chart's plot and View data from the keyboard, the Overview filters that leave no series, and the Dashboard's links and period switch, which it also checks at 320px. `pnpm screenshots` also saves every docs page at 1200px light and 390px dark to `screenshots/`.
 
 ## Release
 
