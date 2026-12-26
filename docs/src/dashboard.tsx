@@ -4,7 +4,7 @@ import { SegmentedControl } from '@filipgutica/ui-react/components/segmented-con
 import { Sparkline } from '@filipgutica/ui-react/components/sparkline';
 import { StatGrid, StatTile } from '@filipgutica/ui-react/components/stat-tile';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@filipgutica/ui-react/components/table';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { periodView } from './dashboard-data';
 
 const periods = [
@@ -23,8 +23,17 @@ const reveal = (id: string) => {
 };
 
 const useReveal = (target: string | undefined) => {
+  const previous = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!target) return;
+    const from = previous.current;
+    previous.current = target ? window.location.hash : undefined;
+    if (!target) {
+      // Back from a day returns keyboard focus to the link that opened it.
+      const source = Array.from(document.links).find((link) => link.hash === from);
+      source?.focus();
+      source?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     reveal(target);
     // Following the same link again changes no hash, so the route does not change either.
     const onClick = (event: MouseEvent) => {

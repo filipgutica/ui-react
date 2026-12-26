@@ -144,6 +144,10 @@ const dashboardLinks = async (page, label) => {
   await page.locator('#nov-24:focus').waitFor();
   await page.reload();
   await page.locator('#nov-24:focus').waitFor();
+  await page.goBack();
+  await page.locator('a[href="#/dashboard/14/nov-24"]:focus').waitFor();
+  const box = await page.locator('a:focus').boundingBox();
+  if (!box || box.y < 0 || box.y >= page.viewportSize().height) fail(`${label}: Back left the originating link out of view`);
 };
 
 try {
@@ -220,6 +224,7 @@ try {
       );
       for (const table of wide) fail(`${label}: table ${table} scrolls sideways`);
       if (name === 'hub-overview') await emptyFilter(page, label);
+      if (name === 'components' && !(await page.locator('a[href="#/dashboard/daily"] .ui-sparkline').count())) fail(`${label}: the sample trend has no link to its values`);
       if (name === 'dashboard') await dashboardLinks(page, label);
       const violations = await page.evaluate(() => window.__csp);
       for (const violation of violations) fail(`${label}: CSP violation ${violation}`);

@@ -11,6 +11,10 @@ import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@filipgutica/ui-react/components/table';
 import { useState, type ReactNode } from 'react';
 import * as data from './hub/fixtures';
+import { periodView } from './dashboard-data';
+
+const week = periodView(7);
+const completed = week.tiles.find((tile) => tile.metric === 'completed')!;
 
 const Example = ({ id, name, children }: { id: string; name: string; children: ReactNode }) => (
   <section className="docs-example" aria-labelledby={id}>
@@ -162,8 +166,8 @@ export const Catalogue = () => {
 
       <Example id="sparkline" name="Sparkline">
         <StatGrid>
-          <StatTile label="With gaps" value="211" context="5 of 7 days recorded">
-            <Sparkline values={[41, 38, null, 47, null, 42, 43]} label="Daily, Nov 28 – Dec 4" />
+          <StatTile label="Completed with gaps" value={completed.value} context={completed.context} href="#/dashboard/daily">
+            <Sparkline values={completed.values} label={`Daily, ${week.range}`} />
           </StatTile>
           <StatTile label="All zero" value={0}>
             <Sparkline values={[0, 0, 0, 0, 0, 0, 0]} label="Daily, Nov 28 – Dec 4" />
