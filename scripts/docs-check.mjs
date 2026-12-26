@@ -125,7 +125,20 @@ const dashboardLinks = async (page, label) => {
     const now = await state();
     if (now.id !== id || now.outline !== 'solid' || now.hash !== `#/dashboard/${id}` || !now.inView) fail(`${label}: a link to #${id} left ${JSON.stringify(now)}`);
   };
+  const completed = page.getByRole('link', { name: /^Completed ?, 169/ });
+  await follow(completed, 'daily');
+  await page.goBack();
+  await page.waitForURL('**/#/dashboard');
+  await page.locator('.ui-stat:focus').waitFor();
+  if (!(await completed.evaluate((element) => element === document.activeElement))) fail(`${label}: Back focused the wrong tile`);
   const gap = page.getByRole('link', { name: 'Dec 1: no completion data' });
+  await follow(gap, 'dec-1');
+  // The address changes before the hashchange handler runs.
+  await Promise.all([
+    page.evaluate(() => new Promise((resolve) => window.addEventListener('hashchange', () => resolve(true), { once: true }))),
+    page.getByRole('link', { name: 'Dashboard', exact: true }).press('Enter'),
+  ]);
+  await page.locator('nav a[aria-current="page"]:focus').waitFor();
   await follow(gap, 'dec-1');
   await follow(gap, 'dec-1'); // The hash is unchanged the second time.
   await follow(page.getByRole('link', { name: /^Completed ?, 169 ?, 5 of 7 days recorded ?, Daily, Nov 28 – Dec 4, 2 of 7 without data$/ }), 'daily');

@@ -4,7 +4,7 @@ import { SegmentedControl } from '@filipgutica/ui-react/components/segmented-con
 import { Sparkline } from '@filipgutica/ui-react/components/sparkline';
 import { StatGrid, StatTile } from '@filipgutica/ui-react/components/stat-tile';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@filipgutica/ui-react/components/table';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { periodView } from './dashboard-data';
 
 const periods = [
@@ -23,22 +23,23 @@ const reveal = (id: string) => {
 };
 
 const useReveal = (target: string | undefined) => {
-  const previous = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const from = previous.current;
-    previous.current = target ? window.location.hash : undefined;
-    if (!target) {
-      // Back from a day returns keyboard focus to the link that opened it.
-      const source = Array.from(document.links).find((link) => link.hash === from);
-      source?.focus();
-      source?.scrollIntoView({ block: 'nearest' });
-      return;
-    }
-    reveal(target);
-    // Following the same link again changes no hash, so the route does not change either.
+    // Only a return to the saved history entry restores a link. Three tiles
+    // share one destination, so the hash alone cannot identify the source.
+    const links = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href^="#/dashboard/"]'));
+    const source = history.state?.dashboardLink;
+    if (typeof source === 'number') {
+      const link = links()[source];
+      link?.focus();
+      link?.scrollIntoView({ block: 'nearest' });
+    } else if (target) reveal(target);
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest('a') : null;
-      if (link?.hash === window.location.hash) reveal(target);
+      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const index = links().indexOf(link);
+      if (index < 0) return;
+      if (target && link.hash === window.location.hash) reveal(target);
+      else history.replaceState({ ...history.state, dashboardLink: index }, '');
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);

@@ -19,8 +19,8 @@ const hubPages: Record<string, { label: string; page: () => ReactNode }> = {
 const useHash = () => {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
-    const onChange = () => {
-      setHash(window.location.hash);
+    const onChange = (event: HashChangeEvent) => {
+      setHash(new URL(event.newURL).hash);
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
     window.addEventListener('hashchange', onChange);
