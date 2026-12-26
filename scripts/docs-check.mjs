@@ -1,7 +1,8 @@
 // Serves the built docs with `vite preview` under the hub's Content-Security-Policy, then checks them in
 // Chromium: no CSP violation while the select, menu, charts, and data tables are used; no axe violation; no
 // sideways scroll of the page or any table at 390px; a visible focus ring; the skip link keeps the route; every
-// chart's plot and View data work from the keyboard; a filter that leaves no series shows an empty chart. With --screenshots it also saves each page at 1200px light
+// chart's plot and View data work from the keyboard; a filter that leaves no series shows an empty chart; the
+// dashboard's links and period switch work from the keyboard, also at 320px. With --screenshots it also saves each page at 1200px light
 // and 390px dark to screenshots/. One command starts the server and runs the browser, so it works in a
 // sandbox whose commands cannot reach each other's servers.
 import AxeBuilder from '@axe-core/playwright';
@@ -15,6 +16,7 @@ const screenshots = process.argv.includes('--screenshots');
 // `charts` is how many charts the page shows, so a chart that stops rendering fails the check.
 const pages = [
   { name: 'components', hash: '#/', charts: 4 },
+  { name: 'dashboard', hash: '#/dashboard', charts: 1 },
   { name: 'hub-overview', hash: '#/hub/overview', charts: 5 },
   { name: 'hub-log', hash: '#/hub/log', charts: 0 },
   { name: 'hub-reports', hash: '#/hub/reports', charts: 0 },
@@ -23,6 +25,7 @@ const pages = [
 const modes = [
   { width: 1200, height: 900, scheme: 'light' },
   { width: 390, height: 844, scheme: 'dark' },
+  { width: 320, height: 800, scheme: 'light', only: 'dashboard' },
 ];
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -111,6 +114,38 @@ const emptyFilter = async (page, label) => {
   if (empty !== 3) fail(`${label}: Machine desktop, Source Work shows ${empty} empty line charts, expected 3`);
 };
 
+/** On the dashboard, links reach the rows behind a number, and the period changes every part at once. Keyboard only. */
+const dashboardLinks = async (page, label) => {
+  const state = () =>
+    page.evaluate(() => ({ id: document.activeElement?.id, outline: getComputedStyle(document.activeElement).outlineStyle, hash: window.location.hash, inView: document.activeElement.getBoundingClientRect().top < window.innerHeight }));
+  const follow = async (link, id) => {
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((expected) => document.activeElement?.id === expected, id, { timeout: 2000 }).catch(() => undefined);
+    const now = await state();
+    if (now.id !== id || now.outline !== 'solid' || now.hash !== `#/dashboard/${id}` || !now.inView) fail(`${label}: a link to #${id} left ${JSON.stringify(now)}`);
+  };
+  const gap = page.getByRole('link', { name: 'Dec 1: no completion data' });
+  await follow(gap, 'dec-1');
+  await follow(gap, 'dec-1'); // The hash is unchanged the second time.
+  await follow(page.getByRole('link', { name: /^Completed ?, 169 ?, 5 of 7 days recorded ?, Daily, Nov 28 – Dec 4, 2 of 7 without data$/ }), 'daily');
+
+  const longer = page.getByRole('button', { name: '14 days' });
+  await longer.focus();
+  await page.keyboard.press('Space');
+  await page.waitForURL('**/#/dashboard/14');
+  await page.getByRole('status').filter({ hasText: 'Nov 21 – Dec 4' }).waitFor();
+  const range = await page.getByRole('status').filter({ hasText: 'Nov 21 – Dec 4' }).count();
+  const tiles = await page.locator('.ui-stat').filter({ hasText: 'Daily, Nov 21 – Dec 4' }).count();
+  const rows = await page.locator('#daily tbody tr').count();
+  const kept = await longer.evaluate((element) => element === document.activeElement);
+  if (range !== 1 || tiles !== 3 || rows !== 14 || !kept) fail(`${label}: 14 days shows ${range} ranges, ${tiles} tiles, ${rows} rows; focus kept: ${kept}`);
+  await page.getByRole('link', { name: 'Nov 24: no completion data' }).press('Enter');
+  await page.locator('#nov-24:focus').waitFor();
+  await page.reload();
+  await page.locator('#nov-24:focus').waitFor();
+};
+
 try {
   await ready();
   const browser = await chromium.launch();
@@ -130,10 +165,12 @@ try {
     await page.close();
   }
 
-  for (const { width, height, scheme } of modes) {
+  for (const { width, height, scheme, only } of modes) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, reducedMotion: 'reduce' });
+    // A missing element fails in seconds, not Playwright's default 30.
+    context.setDefaultTimeout(5000);
     await context.addInitScript(recordViolations);
-    for (const pageSpec of pages) {
+    for (const pageSpec of pages.filter((spec) => !only || spec.name === only)) {
       const { name, hash } = pageSpec;
       const page = await context.newPage();
       const consoleErrors = [];
@@ -183,6 +220,7 @@ try {
       );
       for (const table of wide) fail(`${label}: table ${table} scrolls sideways`);
       if (name === 'hub-overview') await emptyFilter(page, label);
+      if (name === 'dashboard') await dashboardLinks(page, label);
       const violations = await page.evaluate(() => window.__csp);
       for (const violation of violations) fail(`${label}: CSP violation ${violation}`);
       for (const error of consoleErrors) fail(`${label}: console error ${error}`);

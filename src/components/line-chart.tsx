@@ -6,6 +6,7 @@ import {
   ChartTitle,
   checkSeries,
   EmptyChart,
+  endTicks,
   isEmptyChart,
   defaultFormat,
   niceMax,
@@ -60,7 +61,7 @@ export const LineChart = <K extends string>({
           margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
         >
           <CartesianGrid horizontal={false} vertical={false} />
-          <XAxis dataKey="label" tick={TICK} ticks={first && last ? [first, last] : []} interval={0} tickLine={false} tickMargin={8} padding={{ left: 12, right: 12 }} />
+          <XAxis dataKey="label" tick={TICK} ticks={endTicks(data)} interval={0} tickLine={false} tickMargin={8} padding={{ left: 12, right: 12 }} />
           <YAxis domain={[0, top]} tick={TICK} ticks={[0, top]} tickFormatter={formatValue} tickLine={false} axisLine={false} width="auto" />
           <Tooltip isAnimationActive={false} cursor={{ strokeWidth: 1 }} content={tooltip.content} />
           {series.map((item, index) => (

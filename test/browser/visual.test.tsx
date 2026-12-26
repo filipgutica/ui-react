@@ -216,6 +216,19 @@ describe('charts', () => {
     expect(path.match(/M/g), path).toHaveLength(2);
   });
 
+  it.each([
+    ['LineChart', LineChart],
+    ['StackedBarChart', StackedBarChart],
+  ])('%s labels the only period of a one-row chart once, without a duplicate-key error', async (_, Chart) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(<Chart title="One day" data={[{ label: 'Dec 4', a: 2 }]} series={[{ key: 'a', label: 'desktop' }]} />);
+    const labels = () => [...document.querySelectorAll('.recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value')].map((tick) => tick.textContent);
+    await expect.poll(labels).not.toHaveLength(0);
+    expect(labels()).toEqual(['Dec 4']);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   const parts = [
     { key: 'main', label: 'main' },
     { key: 'delegate', label: 'delegate' },

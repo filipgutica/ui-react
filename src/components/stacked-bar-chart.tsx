@@ -6,6 +6,7 @@ import {
   ChartTitle,
   checkSeries,
   EmptyChart,
+  endTicks,
   isEmptyChart,
   defaultFormat,
   niceMax,
@@ -50,8 +51,6 @@ export const StackedBarChart = <K extends string>({
   if (isEmptyChart(data, series)) return <EmptyChart slot="stacked-bar-chart" titleId={titleId} title={title} headingLevel={headingLevel} />;
   const top = niceMax(Math.max(0, ...data.map((row) => rowTotal(row, series))));
   const horizontal = orientation === 'horizontal';
-  const first = data[0]?.label;
-  const last = data.at(-1)?.label;
   const desc = `Stacked bar chart, ${series.map((item) => item.label).join(' and ')}, ${data.length} ${categoryLabel.toLowerCase()}s. Use the arrow keys to move between them, or open View data.`;
 
   const bars = series.map((item, index) => (
@@ -102,7 +101,7 @@ export const StackedBarChart = <K extends string>({
             desc={desc}
             margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
           >
-            <XAxis dataKey="label" tick={TICK} ticks={first && last ? [first, last] : []} interval={0} tickLine={false} tickMargin={8} />
+            <XAxis dataKey="label" tick={TICK} ticks={endTicks(data)} interval={0} tickLine={false} tickMargin={8} />
             <YAxis domain={[0, top]} tick={TICK} ticks={[0, top]} tickFormatter={formatValue} tickLine={false} axisLine={false} width="auto" />
             {tooltip}
             {bars}

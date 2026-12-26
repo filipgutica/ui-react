@@ -9,6 +9,12 @@ const emulateColorScheme: BrowserCommand<[scheme: 'light' | 'dark']> = async (co
   await context.page.emulateMedia({ colorScheme: scheme });
 };
 
+/** Switches forced-colors, as Windows contrast themes do. */
+const emulateForcedColors: BrowserCommand<[forcedColors: 'active' | 'none']> = async (context, forcedColors) => {
+  if (context.provider.name !== 'playwright') throw new Error('emulateForcedColors needs the playwright provider');
+  await context.page.emulateMedia({ forcedColors });
+};
+
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -35,7 +41,7 @@ export default defineConfig({
             headless: true,
             provider: playwright(),
             instances: [{ browser: 'chromium' }],
-            commands: { emulateColorScheme },
+            commands: { emulateColorScheme, emulateForcedColors },
           },
         },
       },

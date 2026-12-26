@@ -32,6 +32,12 @@ export const MAX_SERIES = 3;
 /** Recharts sets a tick's fill as an inline style; currentColor hands the colour to styles.css. */
 export const TICK = { fill: 'currentColor' } as const;
 
+/** The category axis labels its first and last rows. A one-row chart labels its row once: Recharts keys ticks by value, so a repeat breaks. */
+export const endTicks = (data: ReadonlyArray<{ label: string }>): string[] => {
+  const [first, last] = [data[0]?.label, data.at(-1)?.label];
+  return first && last ? [...new Set([first, last])] : [];
+};
+
 export const defaultFormat = (value: number): string => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 /** Validates the series count once, at the component boundary. None is allowed: a filter can leave none. */

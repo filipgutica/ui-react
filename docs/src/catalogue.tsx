@@ -4,7 +4,9 @@ import { LineChart } from '@filipgutica/ui-react/components/line-chart';
 import { SectionHeader } from '@filipgutica/ui-react/components/section-header';
 import { SegmentedControl } from '@filipgutica/ui-react/components/segmented-control';
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from '@filipgutica/ui-react/components/select';
+import { Sparkline } from '@filipgutica/ui-react/components/sparkline';
 import { StackedBarChart } from '@filipgutica/ui-react/components/stacked-bar-chart';
+import { StatGrid, StatTile } from '@filipgutica/ui-react/components/stat-tile';
 import { StatusLine } from '@filipgutica/ui-react/components/status-line';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@filipgutica/ui-react/components/table';
 import { useState, type ReactNode } from 'react';
@@ -42,7 +44,7 @@ export const Catalogue = () => {
       <SectionHeader level={1} title="Components" meta="Illustrative data · React 19 · Base UI 1.9 · Recharts 3.11">
         <p className="docs-intro">
           Import the design system’s tokens.css once, then this library’s styles.css, then each component from its own entry point. The
-          page frame around this text is AppShell; the Hub preview composes the four hub pages.
+          page frame around this text is AppShell; Dashboard and the Hub preview compose whole pages.
         </p>
       </SectionHeader>
 
@@ -148,6 +150,26 @@ export const Catalogue = () => {
           meta="Last 7 days · 3 machines"
           actions={<SegmentedControl label="Show" options={sizes} value={size} onValueChange={setSize} />}
         />
+      </Example>
+
+      <Example id="stat-tile" name="StatTile">
+        <StatGrid>
+          <StatTile label="Created" value="291" context="+29 vs prior 7 days" href="#/dashboard/daily" />
+          <StatTile label="Open" value="8" context={<Badge tone="warning">2 late</Badge>} />
+          <StatTile label="Failed" value={0} context="No change vs prior 7 days" />
+        </StatGrid>
+      </Example>
+
+      <Example id="sparkline" name="Sparkline">
+        <StatGrid>
+          <StatTile label="With gaps" value="211" context="5 of 7 days recorded">
+            <Sparkline values={[41, 38, null, 47, null, 42, 43]} label="Daily, Nov 28 – Dec 4" />
+          </StatTile>
+          <StatTile label="All zero" value={0}>
+            <Sparkline values={[0, 0, 0, 0, 0, 0, 0]} label="Daily, Nov 28 – Dec 4" />
+          </StatTile>
+          <StatTile label="Nothing recorded" value="No data" context="0 of 7 days recorded" />
+        </StatGrid>
       </Example>
 
       <Example id="line-chart" name="LineChart">

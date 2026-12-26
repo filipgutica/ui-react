@@ -8,11 +8,13 @@ import { commands, page } from 'vitest/browser';
 declare module 'vitest/browser' {
   interface BrowserCommands {
     emulateColorScheme: (scheme: 'light' | 'dark') => Promise<void>;
+    emulateForcedColors: (forcedColors: 'active' | 'none') => Promise<void>;
   }
 }
 
 afterEach(async () => {
   cleanup();
   await commands.emulateColorScheme('light');
+  await commands.emulateForcedColors('none');
   await page.viewport(1200, 900);
 });

@@ -1,4 +1,4 @@
-import { checkSeries, latestValue, niceMax } from '../src/lib/chart.js';
+import { checkSeries, endTicks, latestValue, niceMax } from '../src/lib/chart.js';
 
 describe('latestValue', () => {
   it('skips gaps but counts zero as a value', () => {
@@ -12,6 +12,14 @@ describe('latestValue', () => {
 
   it('is null when a series has no values', () => {
     expect(latestValue([{ label: 'W1', a: null }, { label: 'W2' }], 'a')).toBeNull();
+  });
+});
+
+describe('endTicks', () => {
+  it('labels the first and last rows, a lone row once, and no rows with nothing', () => {
+    expect(endTicks([{ label: 'W1' }, { label: 'W2' }, { label: 'W3' }])).toEqual(['W1', 'W3']);
+    expect(endTicks([{ label: 'W1' }])).toEqual(['W1']);
+    expect(endTicks([])).toEqual([]);
   });
 });
 
