@@ -1,5 +1,14 @@
 # @filipgutica/ui-react
 
+> **Replaced by [`@filipgutica/react-ui`](https://github.com/filipgutica/react-ui).** Every component here has a counterpart there, and new work happens there. This package gets no new features.
+>
+> ```sh
+> pnpm remove @filipgutica/ui-react
+> pnpm add @filipgutica/react-ui recharts react-is
+> ```
+>
+> `recharts` and `react-is` are only for the charts. [Moving from @filipgutica/ui-react](https://github.com/filipgutica/react-ui#moving-from-filipguticaui-react) maps each component to its replacement.
+
 React components on [Base UI](https://base-ui.com), drawn with [`@filipgutica/design-system`](https://github.com/filipgutica/design-system) tokens. The components follow shadcn/ui's model: Base UI parts composed in this repository, then shipped as one versioned package. Charts wrap [Recharts](https://recharts.github.io).
 
 The package ships compiled CSS, so an app needs no Tailwind. Every colour is a design-system token, so dark mode and themes follow the tokens. Nothing renders an inline `<style>` element. Base UI and Recharts set some styles through React's `style` prop, which a client-rendered page applies through the CSSOM, so client-rendered pages run under `style-src 'self'; style-src-attr 'none'`. Server rendering would turn those into `style` attributes, which that policy blocks.
